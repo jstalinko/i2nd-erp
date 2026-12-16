@@ -27,6 +27,153 @@
       "viewport": "1440x900",
       "status": "verified",
       "captured_at": "2026-12-17"
+    },
+    {
+      "file": "admin/01-users-list.png",
+      "route": "/users",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "admin/02-branches-list.png",
+      "route": "/branches",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "admin/03-warehouses-list.png",
+      "route": "/warehouses",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "master-data/01-products-list.png",
+      "route": "/catalog/products",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "inventory/01-stock-balances.png",
+      "route": "/inventory/balances",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "inventory/02-serials-imei.png",
+      "route": "/inventory/serials",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "inventory/03-stock-opnames.png",
+      "route": "/inventory/opnames",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "inventory/04-stock-adjustments.png",
+      "route": "/inventory/adjustments",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "stock-transfer/01-stock-transfers.png",
+      "route": "/inventory/transfers",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "purchasing/01-purchase-orders.png",
+      "route": "/purchasing/orders",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "purchasing/02-goods-receipts.png",
+      "route": "/purchasing/receipts",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "sales/01-pos-screen.png",
+      "route": "/sales/pos",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "sales/02-sales-list.png",
+      "route": "/sales",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "sales/03-sales-returns.png",
+      "route": "/sales/returns",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "service/01-service-tickets.png",
+      "route": "/service/tickets",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "used-phone/01-used-phones.png",
+      "route": "/used-phones",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "finance/01-finance-accounts.png",
+      "route": "/finance/accounts",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "finance/02-finance-journals.png",
+      "route": "/finance/journals",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "finance/03-finance-reports.png",
+      "route": "/finance/reports",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "reports/01-consolidated-reports.png",
+      "route": "/reports",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "reports/02-approvals.png",
+      "route": "/governance/approvals",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
     }
   ]
 }
