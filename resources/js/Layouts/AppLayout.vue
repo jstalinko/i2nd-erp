@@ -49,6 +49,7 @@ const permissions = computed(() => page.props.auth?.permissions ?? []);
 const activeContext = computed(() => page.props.activeContext ?? null);
 const flashSuccess = computed(() => page.props.flash?.success ?? null);
 const flashError = computed(() => page.props.flash?.error ?? null);
+const currentYear = new Date().getFullYear();
 
 function hasPermission(code) {
     return permissions.value.includes('*') || permissions.value.includes(code);
@@ -577,6 +578,13 @@ function isActiveNav(item) {
             <main class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:py-6">
                 <slot />
             </main>
+
+            <!-- Footer -->
+            <footer class="border-t border-slate-200 bg-white px-4 py-4 sm:px-6">
+                <p class="text-center text-xs text-slate-500">
+                    COPYRIGHT (C) {{ currentYear }} I2ND STORE // PROVIDED BY : PT JEPARA SOLUSI TEKNOLOGI, ALL RIGHT RESERVED. // VERSION : 1.12.2026
+                </p>
+            </footer>
         </div>
     </div>
 </template>
