@@ -23,8 +23,16 @@ defineProps({
         :class="sizeClass"
         aria-hidden="true"
     >
+        <!-- Portal / App Grid -->
+        <template v-if="name === 'portal'">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </template>
+
         <!-- Dashboard -->
-        <template v-if="name === 'dashboard'">
+        <template v-else-if="name === 'dashboard'">
             <rect x="3" y="3" width="7" height="9" rx="1.5" />
             <rect x="14" y="3" width="7" height="5" rx="1.5" />
             <rect x="14" y="12" width="7" height="9" rx="1.5" />

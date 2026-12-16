@@ -27,6 +27,7 @@ const isEdit = computed(() => props.targetUser !== null);
 const form = useForm({
     name: props.targetUser?.name ?? '',
     email: props.targetUser?.email ?? '',
+    username: props.targetUser?.username ?? '',
     phone: props.targetUser?.phone ?? '',
     password: '',
     password_confirmation: '',
@@ -138,6 +139,30 @@ function submit() {
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
+                        <label for="username" class="block text-sm font-medium text-slate-700">
+                            Username (Opsional)
+                        </label>
+                        <div class="mt-1 flex rounded-lg border border-slate-300 focus-within:border-slate-500">
+                            <span class="inline-flex items-center rounded-l-lg border-r border-slate-200 bg-slate-50 px-3 text-sm text-slate-500">
+                                @
+                            </span>
+                            <input
+                                id="username"
+                                v-model="form.username"
+                                type="text"
+                                placeholder="contoh: kasir.cb01"
+                                class="block w-full rounded-r-lg border-0 px-3 py-2 text-sm focus:outline-none"
+                            />
+                        </div>
+                        <p v-if="form.errors.username" class="mt-1 text-xs text-rose-600">
+                            {{ form.errors.username }}
+                        </p>
+                        <p v-else class="mt-1 text-xs text-slate-500">
+                            Huruf kecil, angka, titik (.), garis bawah (_), atau tanda hubung (-).
+                        </p>
+                    </div>
+
+                    <div>
                         <label for="phone" class="block text-sm font-medium text-slate-700">Telepon (Opsional)</label>
                         <input
                             id="phone"
@@ -147,25 +172,25 @@ function submit() {
                         />
                         <p v-if="form.errors.phone" class="mt-1 text-xs text-rose-600">{{ form.errors.phone }}</p>
                     </div>
+                </div>
 
-                    <div>
-                        <label for="global_role_id" class="block text-sm font-medium text-slate-700">
-                            Role Global (Opsional)
-                        </label>
-                        <select
-                            id="global_role_id"
-                            v-model="form.global_role_id"
-                            class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-                        >
-                            <option value="">Tidak ada (hanya scope cabang di bawah)</option>
-                            <option v-for="role in globalRoles" :key="role.id" :value="role.id">
-                                {{ role.code }} — {{ role.name }}
-                            </option>
-                        </select>
-                        <p v-if="form.errors.global_role_id" class="mt-1 text-xs text-rose-600">
-                            {{ form.errors.global_role_id }}
-                        </p>
-                    </div>
+                <div>
+                    <label for="global_role_id" class="block text-sm font-medium text-slate-700">
+                        Role Global (Opsional)
+                    </label>
+                    <select
+                        id="global_role_id"
+                        v-model="form.global_role_id"
+                        class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    >
+                        <option value="">Tidak ada (hanya scope cabang di bawah)</option>
+                        <option v-for="role in globalRoles" :key="role.id" :value="role.id">
+                            {{ role.code }} — {{ role.name }}
+                        </option>
+                    </select>
+                    <p v-if="form.errors.global_role_id" class="mt-1 text-xs text-rose-600">
+                        {{ form.errors.global_role_id }}
+                    </p>
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">

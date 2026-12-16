@@ -27,6 +27,9 @@ class UserManagementService
                 'global_role_id' => $globalRoleId,
                 'name' => trim((string) $data['name']),
                 'email' => strtolower(trim((string) $data['email'])),
+                'username' => isset($data['username']) && trim((string) $data['username']) !== ''
+                    ? strtolower(trim((string) $data['username']))
+                    : null,
                 'phone' => isset($data['phone']) && trim((string) $data['phone']) !== ''
                     ? trim((string) $data['phone'])
                     : null,
@@ -66,10 +69,17 @@ class UserManagementService
                 ? $this->validateGlobalRole($company, $data['global_role_id'])
                 : $target->global_role_id;
 
+            $username = array_key_exists('username', $data)
+                ? (isset($data['username']) && trim((string) $data['username']) !== ''
+                    ? strtolower(trim((string) $data['username']))
+                    : null)
+                : $target->username;
+
             $target->fill([
                 'global_role_id' => $globalRoleId,
                 'name' => trim((string) $data['name']),
                 'email' => strtolower(trim((string) $data['email'])),
+                'username' => $username,
                 'phone' => isset($data['phone']) && trim((string) $data['phone']) !== ''
                     ? trim((string) $data['phone'])
                     : null,

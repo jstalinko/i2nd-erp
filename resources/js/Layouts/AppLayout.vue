@@ -116,7 +116,8 @@ const navSections = computed(() => {
             key: 'operational',
             title: 'Operasional',
             items: [
-                { label: 'Dashboard', href: '/dashboard', match: '/dashboard', icon: 'dashboard', keywords: 'beranda ringkasan home' },
+                { label: 'Portal Menu', href: '/', match: '/', exact: true, icon: 'portal', keywords: 'portal beranda home launcher menu utama' },
+                { label: 'Dashboard', href: '/dashboard', match: '/dashboard', icon: 'dashboard', keywords: 'beranda ringkasan kpi' },
                 { label: 'Cabang', href: '/branches', match: '/branches', icon: 'branch', keywords: 'branch toko outlet' },
                 { label: 'Gudang', href: '/warehouses', match: '/warehouses', icon: 'warehouse', keywords: 'warehouse transit store main' },
             ],
@@ -275,11 +276,11 @@ const navSections = computed(() => {
     }
 
     adminItems.push({
-        label: 'Sesi & Keamanan',
+        label: 'Akun & Keamanan',
         href: '/account/sessions',
         match: '/account/sessions',
         icon: 'security',
-        keywords: 'session password login perangkat',
+        keywords: 'account profile username password session login perangkat keamanan',
     });
 
     sections.push({
@@ -318,7 +319,12 @@ const filteredNavSections = computed(() => {
 
 function isActiveNav(item) {
     const match = typeof item === 'string' ? item : item.match;
+    const exact = typeof item === 'object' && Boolean(item.exact);
     const excludes = typeof item === 'object' && Array.isArray(item.exclude) ? item.exclude : [];
+
+    if (exact) {
+        return page.url === match || page.url.startsWith(`${match}?`);
+    }
 
     if (excludes.some((ex) => page.url === ex || page.url.startsWith(`${ex}/`) || page.url.startsWith(`${ex}?`))) {
         return false;
@@ -345,7 +351,7 @@ function isActiveNav(item) {
             ]"
         >
             <div class="flex h-16 shrink-0 items-center justify-between border-b border-slate-800 px-5">
-                <Link href="/dashboard" class="flex items-center gap-2.5 text-base font-bold tracking-tight text-white">
+                <Link href="/" class="flex items-center gap-2.5 text-base font-bold tracking-tight text-white">
                     <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-400">
                         <NavIcon name="logo" size-class="h-5 w-5" />
                     </span>
@@ -447,16 +453,22 @@ function isActiveNav(item) {
             </nav>
 
             <div class="shrink-0 border-t border-slate-800 p-4">
-                <div v-if="user" class="mb-3 text-xs">
+                <Link
+                    v-if="user"
+                    href="/account/sessions"
+                    class="mb-3 block rounded-lg p-1.5 -mx-1.5 text-xs transition-colors hover:bg-slate-800/70"
+                    @click="mobileMenuOpen = false"
+                >
                     <div class="font-medium text-white">{{ user.name }}</div>
+                    <div v-if="user.username" class="truncate font-medium text-indigo-300">@{{ user.username }}</div>
                     <div class="truncate text-slate-400">{{ user.email }}</div>
                     <span
-                        v-if="user.is_admin"
+                        v-if="user.role_name"
                         class="mt-1 inline-block rounded bg-emerald-500/20 px-2 py-0.5 text-[11px] font-medium text-emerald-300"
                     >
-                        Admin Perusahaan
+                        {{ user.role_name }}
                     </span>
-                </div>
+                </Link>
                 <button
                     type="button"
                     class="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-800"

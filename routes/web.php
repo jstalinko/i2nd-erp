@@ -21,6 +21,7 @@ use App\Http\Controllers\Foundation\WarehouseController;
 use App\Http\Controllers\Governance\ApprovalController;
 use App\Http\Controllers\Governance\AuditLogController;
 use App\Http\Controllers\HealthCheckController;
+use App\Http\Controllers\Identity\AccountSettingsController;
 use App\Http\Controllers\Identity\PasswordResetController;
 use App\Http\Controllers\Identity\RoleController;
 use App\Http\Controllers\Identity\SessionController;
@@ -67,6 +68,8 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::post('/context/switch', [ActiveContextController::class, 'update'])->name('context.switch');
 
     Route::get('/account/sessions', [SessionController::class, 'index'])->name('account.sessions.index');
+    Route::put('/account/profile', [AccountSettingsController::class, 'updateProfile'])->name('account.profile.update');
+    Route::put('/account/password', [AccountSettingsController::class, 'updatePassword'])->name('account.password.update');
     Route::post('/account/sessions/logout-others', [SessionController::class, 'destroyOthers'])->name('account.sessions.logout-others');
 
     Route::get('/settings/company', [CompanySettingsController::class, 'edit'])->name('settings.company.edit');

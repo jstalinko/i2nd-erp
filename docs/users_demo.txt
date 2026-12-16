@@ -12,18 +12,19 @@
 #   - RTN-01   (RETURN)  : Gudang Retur CB-01
 #
 # Default Password for all demo users: Password123!
+# Login supports both Email and Username.
 
-+-----------------+---------------------------+--------------+--------+------------------+-----------+
-| Role Level      | Email                     | Password     | Scope  | Branch           | Warehouse |
-+-----------------+---------------------------+--------------+--------+------------------+-----------+
-| OWNER           | owner@demo.test           | Password123! | Global | CB-01 (Default)  | All       |
-| SUPER_ADMIN     | superadmin@demo.test      | Password123! | Global | CB-01 (Default)  | All       |
-| FINANCE         | finance@demo.test         | Password123! | Global | CB-01 (Default)  | All       |
-| PURCHASING      | purchasing@demo.test      | Password123! | Global | CB-01 (Default)  | All       |
-| AUDITOR         | auditor@demo.test         | Password123! | Global | CB-01 (Default)  | All       |
-| BRANCH_MANAGER  | branch.manager@demo.test  | Password123! | Branch | CB-01            | All       |
-| CASHIER         | cashier@demo.test         | Password123! | Branch | CB-01            | STORE-01  |
-| SALES           | sales@demo.test           | Password123! | Branch | CB-01            | STORE-01  |
-| TECHNICIAN      | technician@demo.test      | Password123! | Branch | CB-01            | SVC-01    |
-| WAREHOUSE_STAFF | warehouse@demo.test       | Password123! | Branch | CB-01            | MAIN-01   |
-+-----------------+---------------------------+--------------+--------+------------------+-----------+
++-----------------+---------------------------+----------------+--------------+--------+------------------+-----------+
+| Role Level      | Email                     | Username       | Password     | Scope  | Branch           | Warehouse |
++-----------------+---------------------------+----------------+--------------+--------+------------------+-----------+
+| OWNER           | owner@demo.test           | owner          | Password123! | Global | CB-01 (Default)  | All       |
+| SUPER_ADMIN     | superadmin@demo.test      | superadmin     | Password123! | Global | CB-01 (Default)  | All       |
+| FINANCE         | finance@demo.test         | finance        | Password123! | Global | CB-01 (Default)  | All       |
+| PURCHASING      | purchasing@demo.test      | purchasing     | Password123! | Global | CB-01 (Default)  | All       |
+| AUDITOR         | auditor@demo.test         | auditor        | Password123! | Global | CB-01 (Default)  | All       |
+| BRANCH_MANAGER  | branch.manager@demo.test  | branch.manager | Password123! | Branch | CB-01            | All       |
+| CASHIER         | cashier@demo.test         | cashier        | Password123! | Branch | CB-01            | STORE-01  |
+| SALES           | sales@demo.test           | sales          | Password123! | Branch | CB-01            | STORE-01  |
+| TECHNICIAN      | technician@demo.test      | technician     | Password123! | Branch | CB-01            | SVC-01    |
+| WAREHOUSE_STAFF | warehouse@demo.test       | warehouse      | Password123! | Branch | CB-01            | MAIN-01   |
++-----------------+---------------------------+----------------+--------------+--------+------------------+-----------+

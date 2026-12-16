@@ -32,13 +32,17 @@ class AuthSessionController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        if ($request->filled('login') && ! $request->filled('email')) {
+            $request->merge(['email' => $request->input('login')]);
+        }
+
         $validated = $request->validate([
-            'email' => ['required', 'string', 'email'],
+            'email' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
         ]);
 
-        $normalizedEmail = Str::lower(trim((string) $validated['email']));
-        $throttleKey = $this->throttleKey($normalizedEmail, (string) $request->ip());
+        $identifier = Str::lower(trim((string) $validated['email']));
+        $throttleKey = $this->throttleKey($identifier, (string) $request->ip());
 
         if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_LOGIN_ATTEMPTS)) {
             $seconds = RateLimiter::availableIn($throttleKey);
@@ -48,13 +52,16 @@ class AuthSessionController extends Controller
             ])->status(429);
         }
 
-        $user = User::query()->where('email', $normalizedEmail)->first();
+        $user = User::query()
+            ->where('email', $identifier)
+            ->orWhere('username', $identifier)
+            ->first();
 
         if (! $user || ! Hash::check((string) $validated['password'], $user->password)) {
             RateLimiter::hit($throttleKey, self::DECAY_SECONDS);
 
             return back()->withErrors([
-                'email' => 'Email atau password tidak sesuai.',
+                'email' => 'Email/username atau password tidak sesuai.',
             ])->onlyInput('email');
         }
 
@@ -83,7 +90,11 @@ class AuthSessionController extends Controller
                 subjectType: User::class,
                 subjectId: $user->id,
                 actor: $user,
-                newValues: ['email' => $user->email],
+                newValues: [
+                    'email' => $user->email,
+                    'username' => $user->username,
+                    'login_identifier' => $identifier,
+                ],
                 request: $request,
             );
         }

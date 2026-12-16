@@ -26,6 +26,7 @@ class User extends Authenticatable
         'global_role_id',
         'name',
         'email',
+        'username',
         'phone',
         'password',
         'is_admin',
@@ -277,5 +278,53 @@ class User extends Authenticatable
         $codes = $this->permissionCodes($branch);
 
         return in_array('*', $codes, true) || in_array($permissionCode, $codes, true);
+    }
+
+    /**
+     * Resolve the user's primary role/position label for display on the portal and layout.
+     *
+     * @return array{role_code: ?string, role_name: string, scope_label: string}
+     */
+    public function activePosition(?int $branchId = null): array
+    {
+        $this->loadMissing(['globalRole', 'branchAccesses.role']);
+
+        if ($this->globalRole !== null && (int) $this->globalRole->company_id === (int) $this->company_id) {
+            return [
+                'role_code' => $this->globalRole->code,
+                'role_name' => $this->globalRole->name,
+                'scope_label' => $this->globalRole->is_global ? 'Global (Semua Cabang)' : 'Scope Cabang',
+            ];
+        }
+
+        if ($this->is_admin) {
+            return [
+                'role_code' => 'ADMIN',
+                'role_name' => 'Admin Perusahaan',
+                'scope_label' => 'Global (Semua Cabang)',
+            ];
+        }
+
+        $activeAccesses = $this->activeBranchAccesses();
+
+        $access = ($branchId !== null
+            ? $activeAccesses->firstWhere('branch_id', $branchId)
+            : null)
+            ?? $activeAccesses->firstWhere('is_default', true)
+            ?? $activeAccesses->first();
+
+        if ($access !== null && $access->role !== null) {
+            return [
+                'role_code' => $access->role->code,
+                'role_name' => $access->role->name,
+                'scope_label' => $access->role->is_global ? 'Global (Semua Cabang)' : 'Scope Cabang',
+            ];
+        }
+
+        return [
+            'role_code' => null,
+            'role_name' => 'Staff',
+            'scope_label' => 'Scope Cabang',
+        ];
     }
 }

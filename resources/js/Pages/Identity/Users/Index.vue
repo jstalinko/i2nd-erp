@@ -55,7 +55,7 @@ function applyFilters() {
                 <input
                     v-model="filterForm.search"
                     type="text"
-                    placeholder="Cari nama, email, telepon..."
+                    placeholder="Cari nama, username, email, telepon..."
                     class="min-w-[220px] flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
                 <select
@@ -90,7 +90,15 @@ function applyFilters() {
                         <tbody class="divide-y divide-slate-100">
                             <tr v-for="u in users.data" :key="u.id" class="hover:bg-slate-50">
                                 <td class="px-5 py-3">
-                                    <div class="font-medium text-slate-900">{{ u.name }}</div>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="font-medium text-slate-900">{{ u.name }}</span>
+                                        <span
+                                            v-if="u.username"
+                                            class="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600"
+                                        >
+                                            @{{ u.username }}
+                                        </span>
+                                    </div>
                                     <div class="text-xs text-slate-500">{{ u.email }}</div>
                                     <div v-if="u.phone" class="text-xs text-slate-400">{{ u.phone }}</div>
                                 </td>

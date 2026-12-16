@@ -22,6 +22,13 @@ class StoreUserRequest extends FormRequest
                 'email' => Str::lower(trim((string) $this->input('email'))),
             ]);
         }
+
+        if ($this->has('username')) {
+            $rawUsername = Str::lower(trim((string) $this->input('username')));
+            $this->merge([
+                'username' => $rawUsername === '' ? null : $rawUsername,
+            ]);
+        }
     }
 
     /**
@@ -32,6 +39,7 @@ class StoreUserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')],
+            'username' => ['nullable', 'string', 'min:3', 'max:50', 'regex:/^[a-z0-9._-]+$/', Rule::unique('users', 'username')],
             'phone' => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
             'is_active' => ['sometimes', 'boolean'],
@@ -42,6 +50,17 @@ class StoreUserRequest extends FormRequest
             'branch_accesses.*.warehouse_id' => ['nullable', 'integer', 'exists:warehouses,id'],
             'branch_accesses.*.is_default' => ['sometimes', 'boolean'],
             'branch_accesses.*.is_active' => ['sometimes', 'boolean'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'username.regex' => 'Username hanya boleh berisi huruf kecil, angka, titik (.), garis bawah (_), atau tanda hubung (-).',
+            'username.unique' => 'Username tersebut sudah digunakan oleh akun lain.',
         ];
     }
 }

@@ -37,6 +37,7 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
         $resolvedContext = $user ? $this->activeContextService->resolveContext($user, $request) : null;
         $activeBranchId = $resolvedContext['branch']['id'] ?? null;
+        $position = $user ? $user->activePosition($activeBranchId !== null ? (int) $activeBranchId : null) : null;
 
         return [
             ...parent::share($request),
@@ -49,10 +50,14 @@ class HandleInertiaRequests extends Middleware
                     'company_id' => $user->company_id,
                     'name' => $user->name,
                     'email' => $user->email,
+                    'username' => $user->username,
                     'phone' => $user->phone,
                     'is_admin' => $user->isCompanyAdmin(),
                     'has_global_scope' => $user->hasGlobalBranchAccess(),
                     'is_active' => $user->is_active,
+                    'role_code' => $position['role_code'],
+                    'role_name' => $position['role_name'],
+                    'scope_label' => $position['scope_label'],
                     'last_login_at' => $user->last_login_at?->toIso8601String(),
                 ] : null,
                 'permissions' => $user

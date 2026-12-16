@@ -24,7 +24,7 @@ function submit() {
     <div class="flex min-h-screen items-center justify-center bg-slate-50 px-4">
         <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
             <h1 class="text-xl font-bold text-slate-900">Masuk ke i2ndstore ERP</h1>
-            <p class="mt-1 text-sm text-slate-600">Gunakan akun terdaftar untuk mengakses cabang Anda.</p>
+            <p class="mt-1 text-sm text-slate-600">Gunakan email atau username terdaftar untuk mengakses cabang Anda.</p>
 
             <div
                 v-if="flashSuccess"
@@ -35,13 +35,14 @@ function submit() {
 
             <form class="mt-6 space-y-4" @submit.prevent="submit">
                 <div>
-                    <label for="email" class="block text-sm font-medium text-slate-700">Email</label>
+                    <label for="email" class="block text-sm font-medium text-slate-700">Email atau Username</label>
                     <input
                         id="email"
                         v-model="form.email"
-                        type="email"
+                        type="text"
                         required
                         autocomplete="username"
+                        placeholder="nama@domain.com atau username"
                         class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
                     />
                     <p v-if="form.errors.email" class="mt-1 text-xs text-rose-600">

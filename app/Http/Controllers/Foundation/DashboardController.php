@@ -7,7 +7,9 @@ use App\Models\Branch;
 use App\Models\Warehouse;
 use App\Services\Reports\ConsolidatedReportService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -17,13 +19,47 @@ class DashboardController extends Controller
         private readonly ConsolidatedReportService $reportService,
     ) {}
 
-    public function home(Request $request): Response|JsonResponse
+    public function home(Request $request): Response|JsonResponse|RedirectResponse
     {
-        if (! $request->user()) {
+        $user = $request->user();
+
+        if (! $user) {
             return Inertia::render('Foundation/Welcome');
         }
 
-        return $this->dashboard($request);
+        if (! $user->is_active) {
+            Auth::logout();
+
+            if ($request->hasSession()) {
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+            }
+
+            if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+                return response()->json([
+                    'message' => 'Akun Anda berstatus nonaktif.',
+                ], 403);
+            }
+
+            return redirect()
+                ->route('login')
+                ->withErrors(['email' => 'Akun Anda berstatus nonaktif. Hubungi administrator.']);
+        }
+
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json([
+                'data' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'username' => $user->username,
+                    'email' => $user->email,
+                    'is_active' => $user->is_active,
+                    'position' => $user->activePosition(),
+                ],
+            ]);
+        }
+
+        return Inertia::render('Foundation/Portal');
     }
 
     public function dashboard(Request $request): Response|JsonResponse

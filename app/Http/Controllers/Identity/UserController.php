@@ -41,6 +41,7 @@ class UserController extends Controller
                 $q->where(function ($nested) use ($search): void {
                     $nested->where('name', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('username', 'like', "%{$search}%")
                         ->orWhere('phone', 'like', "%{$search}%");
                 });
             })
@@ -54,6 +55,7 @@ class UserController extends Controller
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
+            'username' => $user->username,
             'phone' => $user->phone,
             'is_active' => $user->is_active,
             'last_login_at' => $user->last_login_at?->toIso8601String(),
@@ -124,6 +126,7 @@ class UserController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'username' => $user->username,
                 'phone' => $user->phone,
                 'is_active' => $user->is_active,
                 'global_role_id' => $user->global_role_id,
