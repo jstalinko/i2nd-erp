@@ -1,0 +1,29 @@
+# Demo User Credentials (DEVELOPMENT ONLY - DO NOT USE IN PRODUCTION)
+# Generated for seeder: Database\Seeders\DemoUserSeeder
+# Command: php artisan db:seed --class=DemoUserSeeder
+#
+# Company : I2ND - i2ndstore Demo Retail
+# Branch  : CB-01 - Cabang Utama Demo (Jakarta Selatan, DKI Jakarta)
+# Warehouses on CB-01:
+#   - STORE-01 (STORE)   : Gudang Toko CB-01
+#   - MAIN-01  (MAIN)    : Gudang Utama CB-01
+#   - SVC-01   (SERVICE) : Gudang Service CB-01
+#   - TRN-01   (TRANSIT) : Gudang Transit CB-01
+#   - RTN-01   (RETURN)  : Gudang Retur CB-01
+#
+# Default Password for all demo users: Password123!
+
++-----------------+---------------------------+--------------+--------+------------------+-----------+
+| Role Level      | Email                     | Password     | Scope  | Branch           | Warehouse |
++-----------------+---------------------------+--------------+--------+------------------+-----------+
+| OWNER           | owner@demo.test           | Password123! | Global | CB-01 (Default)  | All       |
+| SUPER_ADMIN     | superadmin@demo.test      | Password123! | Global | CB-01 (Default)  | All       |
+| FINANCE         | finance@demo.test         | Password123! | Global | CB-01 (Default)  | All       |
+| PURCHASING      | purchasing@demo.test      | Password123! | Global | CB-01 (Default)  | All       |
+| AUDITOR         | auditor@demo.test         | Password123! | Global | CB-01 (Default)  | All       |
+| BRANCH_MANAGER  | branch.manager@demo.test  | Password123! | Branch | CB-01            | All       |
+| CASHIER         | cashier@demo.test         | Password123! | Branch | CB-01            | STORE-01  |
+| SALES           | sales@demo.test           | Password123! | Branch | CB-01            | STORE-01  |
+| TECHNICIAN      | technician@demo.test      | Password123! | Branch | CB-01            | SVC-01    |
+| WAREHOUSE_STAFF | warehouse@demo.test       | Password123! | Branch | CB-01            | MAIN-01   |
++-----------------+---------------------------+--------------+--------+------------------+-----------+

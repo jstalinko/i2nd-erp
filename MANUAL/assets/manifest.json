@@ -1,0 +1,32 @@
+{
+  "screenshots": [
+    {
+      "file": "test/browser-test.png",
+      "route": "/login",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "getting-started/01-login-page.png",
+      "route": "/login",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "getting-started/02-login-form.png",
+      "route": "/login",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    },
+    {
+      "file": "getting-started/03-dashboard.png",
+      "route": "/dashboard",
+      "viewport": "1440x900",
+      "status": "verified",
+      "captured_at": "2026-12-17"
+    }
+  ]
+}
