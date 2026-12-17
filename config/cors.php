@@ -21,13 +21,16 @@ return [
     |
     */
 
-    'paths' => ['api/v1/*'],
+    'paths' => ['api/*'],
 
     'allowed_methods' => ['GET', 'HEAD', 'OPTIONS'],
 
     'allowed_origins' => $allowedOrigins,
 
-    'allowed_origins_patterns' => [],
+    'allowed_origins_patterns' => [
+        '#^https?://([a-z0-9-]+\.)*i2nd\.store(?::\d+)?$#i',
+        '#^https?://(localhost|127\.0\.0\.1)(?::\d+)?$#i',
+    ],
 
     'allowed_headers' => ['Accept', 'Content-Type', 'Origin', 'X-Requested-With'],
 

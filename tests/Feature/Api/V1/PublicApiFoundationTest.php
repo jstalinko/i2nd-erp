@@ -142,6 +142,37 @@ test('cors allows configured website origin and rejects unauthorized origins', f
     expect($blocked->headers->get('Access-Control-Allow-Origin'))
         ->not->toBe('https://unauthorized.example.com')
         ->not->toBe('*');
+
+    foreach ([
+        'https://i2nd.store',
+        'https://www.i2nd.store',
+        'https://catalog.i2nd.store',
+        'http://localhost',
+        'http://localhost:5173',
+        'http://127.0.0.1:3000',
+    ] as $allowedOrigin) {
+        $this->withHeaders([
+            'Origin' => $allowedOrigin,
+            'Access-Control-Request-Method' => 'GET',
+        ])->options('/api/v1/health')
+            ->assertStatus(204)
+            ->assertHeader('Access-Control-Allow-Origin', $allowedOrigin);
+
+        $this->withHeaders([
+            'Origin' => $allowedOrigin,
+        ])->get('/api/v1/health')
+            ->assertOk()
+            ->assertHeader('Access-Control-Allow-Origin', $allowedOrigin);
+    }
+
+    foreach (['https://noti2nd.store', 'https://i2nd.store.evil.com', 'http://localhost.evil.com'] as $spoofedOrigin) {
+        $spoofed = $this->withHeaders([
+            'Origin' => $spoofedOrigin,
+        ])->get('/api/v1/health');
+
+        $spoofed->assertOk();
+        expect($spoofed->headers->get('Access-Control-Allow-Origin'))->toBeNull();
+    }
 });
 
 test('public api rate limiter returns standardized 429 response with retry header', function (): void {
