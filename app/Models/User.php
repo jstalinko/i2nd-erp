@@ -170,7 +170,8 @@ class User extends Authenticatable
         }
 
         if ($branch instanceof Branch) {
-            if ((int) $branch->company_id !== (int) $this->company_id) {
+            $companyId = $branch->company_id ?? Branch::query()->whereKey($branch->id)->value('company_id');
+            if ((int) $companyId !== (int) $this->company_id) {
                 return false;
             }
 
@@ -193,7 +194,11 @@ class User extends Authenticatable
             return false;
         }
 
-        $branch = $warehouse->relationLoaded('branch') ? $warehouse->branch : $warehouse->branch()->first();
+        $branch = $warehouse->relationLoaded('branch') ? $warehouse->branch : null;
+
+        if ($branch === null || $branch->company_id === null) {
+            $branch = $warehouse->branch()->first();
+        }
 
         if (! $branch || (int) $branch->company_id !== (int) $this->company_id) {
             return false;

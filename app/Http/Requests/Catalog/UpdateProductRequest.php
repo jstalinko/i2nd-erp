@@ -62,6 +62,8 @@ class UpdateProductRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'product_type' => ['required', Rule::enum(ProductType::class)],
             'description' => ['nullable', 'string', 'max:2000'],
+            'images' => ['nullable', 'array', 'max:10'],
+            'images.*' => ['nullable', 'string', 'max:500'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

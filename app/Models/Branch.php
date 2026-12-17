@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Branch extends Model
 {
@@ -57,6 +58,11 @@ class Branch extends Model
     public function userAccesses(): HasMany
     {
         return $this->hasMany(UserBranchAccess::class);
+    }
+
+    public function publicProfile(): HasOne
+    {
+        return $this->hasOne(BranchPublicProfile::class);
     }
 
     public function scopeActive(Builder $query): Builder

@@ -87,7 +87,7 @@ class StockTransferController extends Controller
             ->where('is_active', true)
             ->where('type', '!=', WarehouseType::TRANSIT->value)
             ->whereHas('branch', static fn ($q) => $q->where('company_id', $companyId)->where('is_active', true))
-            ->with('branch:id,code,name')
+            ->with('branch:id,company_id,code,name')
             ->orderBy('branch_id')
             ->orderBy('name')
             ->get();

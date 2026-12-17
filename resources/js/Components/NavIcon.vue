@@ -136,6 +136,20 @@ defineProps({
             <path d="m6 6 12 12" />
         </template>
 
+        <!-- Sidebar Collapse -->
+        <template v-else-if="name === 'sidebar-collapse'">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M9 4v16" />
+            <path d="m16 9-3 3 3 3" />
+        </template>
+
+        <!-- Sidebar Expand -->
+        <template v-else-if="name === 'sidebar-expand'">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M9 4v16" />
+            <path d="m14 9 3 3-3 3" />
+        </template>
+
         <!-- Brand Mark -->
         <template v-else-if="name === 'logo'">
             <rect x="3" y="3" width="18" height="18" rx="4" />

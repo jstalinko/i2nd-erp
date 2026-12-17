@@ -50,7 +50,7 @@ class PosController extends Controller
         $accessibleWarehouses = Warehouse::query()
             ->whereHas('branch', static fn ($q) => $q->where('company_id', $company->id)->where('is_active', true))
             ->where('is_active', true)
-            ->with('branch:id,code,name')
+            ->with('branch:id,company_id,code,name')
             ->orderBy('name')
             ->get()
             ->filter(static fn (Warehouse $w): bool => $user->canAccessWarehouse($w))
@@ -279,7 +279,7 @@ class PosController extends Controller
                 'product_name' => $variant->product->name,
                 'variant_name' => $variant->variant_name,
                 'tracking_type' => $variant->product->product_type->value,
-                'unit_code' => $variant->unit?->code ?? 'PCS',
+                'unit_code' => $variant->unit?->abbreviation ?? 'PCS',
                 'default_selling_price' => (string) $variant->default_selling_price,
             ],
             'available_quantity' => $balance ? $balance->availableQuantity() : '0.0000',

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import NavIcon from '../Components/NavIcon.vue';
 
@@ -7,8 +7,62 @@ const page = usePage();
 const mobileMenuOpen = ref(false);
 const switchingContext = ref(false);
 const menuSearch = ref('');
+const searchInputRef = ref(null);
+const floatingTooltip = ref(null);
 
 const STORAGE_COLLAPSED_KEY = 'i2ndstore.sidebar.collapsed_sections';
+const STORAGE_SIDEBAR_MINI_KEY = 'i2ndstore.sidebar.collapsed';
+
+function loadSidebarCollapsed() {
+    try {
+        return window.localStorage.getItem(STORAGE_SIDEBAR_MINI_KEY) === 'true';
+    } catch {
+        return false;
+    }
+}
+
+const sidebarCollapsed = ref(typeof window !== 'undefined' ? loadSidebarCollapsed() : false);
+
+function setSidebarCollapsed(value) {
+    sidebarCollapsed.value = value;
+    floatingTooltip.value = null;
+
+    if (value && menuSearch.value !== '') {
+        menuSearch.value = '';
+    }
+
+    try {
+        window.localStorage.setItem(STORAGE_SIDEBAR_MINI_KEY, value ? 'true' : 'false');
+    } catch {
+        // Ignore storage errors in restricted environments
+    }
+}
+
+function toggleSidebarCollapsed() {
+    setSidebarCollapsed(!sidebarCollapsed.value);
+}
+
+async function openSidebarSearch() {
+    setSidebarCollapsed(false);
+    await nextTick();
+    searchInputRef.value?.focus();
+}
+
+function showTooltip(event, label) {
+    if (!sidebarCollapsed.value || !label) {
+        return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    floatingTooltip.value = {
+        label,
+        top: rect.top + rect.height / 2,
+    };
+}
+
+function hideTooltip() {
+    floatingTooltip.value = null;
+}
 
 function loadCollapsedSections() {
     try {
@@ -45,6 +99,17 @@ function toggleSection(sectionKey) {
 }
 
 const user = computed(() => page.props.auth?.user ?? null);
+const userInitials = computed(() => {
+    const name = user.value?.name?.trim() ?? '';
+    if (!name) {
+        return '?';
+    }
+    const parts = name.split(/\s+/).filter(Boolean);
+    if (parts.length === 1) {
+        return parts[0].slice(0, 2).toUpperCase();
+    }
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+});
 const permissions = computed(() => page.props.auth?.permissions ?? []);
 const activeContext = computed(() => page.props.activeContext ?? null);
 const flashSuccess = computed(() => page.props.flash?.success ?? null);
@@ -266,6 +331,7 @@ const navSections = computed(() => {
 
     const adminItems = [
         { label: 'Perusahaan', href: '/settings/company', match: '/settings/company', icon: 'company', keywords: 'company settings timezone currency' },
+        { label: 'Website & Profil Publik', href: '/settings/public-website', match: '/settings/public-website', icon: 'store', keywords: 'website public api katalog profil cabang whatsapp slug' },
     ];
 
     if (hasPermission('users.manage')) {
@@ -347,16 +413,28 @@ function isActiveNav(item) {
         <!-- Sidebar -->
         <aside
             :class="[
-                'fixed inset-y-0 left-0 z-50 flex w-64 transform flex-col bg-slate-900 text-slate-100 transition-transform duration-200 lg:translate-x-0',
+                'fixed inset-y-0 left-0 z-50 flex w-64 transform flex-col bg-slate-900 text-slate-100 transition-all duration-200 lg:translate-x-0',
                 mobileMenuOpen ? 'translate-x-0' : '-translate-x-full',
+                sidebarCollapsed ? 'lg:w-20' : 'lg:w-64',
             ]"
         >
-            <div class="flex h-16 shrink-0 items-center justify-between border-b border-slate-800 px-5">
-                <Link href="/" class="flex items-center gap-2.5 text-base font-bold tracking-tight text-white">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-400">
+            <div
+                :class="[
+                    'flex h-16 shrink-0 items-center justify-between border-b border-slate-800 px-5',
+                    sidebarCollapsed ? 'lg:justify-center lg:px-0' : '',
+                ]"
+            >
+                <Link
+                    href="/"
+                    :aria-label="sidebarCollapsed ? 'i2ndstore ERP' : undefined"
+                    class="flex items-center gap-2.5 text-base font-bold tracking-tight text-white"
+                    @mouseenter="showTooltip($event, 'i2ndstore ERP')"
+                    @mouseleave="hideTooltip"
+                >
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-400">
                         <NavIcon name="logo" size-class="h-5 w-5" />
                     </span>
-                    <span>i2ndstore ERP</span>
+                    <span :class="['truncate', sidebarCollapsed ? 'lg:hidden' : '']">i2ndstore ERP</span>
                 </Link>
                 <button
                     type="button"
@@ -368,7 +446,13 @@ function isActiveNav(item) {
                 </button>
             </div>
 
-            <div v-if="activeContext?.company" class="shrink-0 border-b border-slate-800 px-5 py-3 text-xs">
+            <div
+                v-if="activeContext?.company"
+                :class="[
+                    'shrink-0 border-b border-slate-800 px-5 py-3 text-xs',
+                    sidebarCollapsed ? 'lg:hidden' : '',
+                ]"
+            >
                 <div class="font-semibold text-slate-200">{{ activeContext.company.name }}</div>
                 <div class="mt-0.5 text-slate-400">
                     {{ activeContext.company.currency_code }} · {{ activeContext.company.timezone }}
@@ -376,12 +460,18 @@ function isActiveNav(item) {
             </div>
 
             <!-- Sidebar menu search -->
-            <div class="shrink-0 border-b border-slate-800 px-3 py-2.5">
-                <div class="relative">
+            <div
+                :class="[
+                    'shrink-0 border-b border-slate-800 px-3 py-2.5',
+                    sidebarCollapsed ? 'lg:px-2.5' : '',
+                ]"
+            >
+                <div :class="['relative', sidebarCollapsed ? 'lg:hidden' : '']">
                     <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-400">
                         <NavIcon name="search" size-class="h-3.5 w-3.5" />
                     </span>
                     <input
+                        ref="searchInputRef"
                         v-model="menuSearch"
                         type="text"
                         aria-label="Cari menu"
@@ -398,13 +488,39 @@ function isActiveNav(item) {
                         <NavIcon name="close" size-class="h-3.5 w-3.5" />
                     </button>
                 </div>
+
+                <button
+                    v-if="sidebarCollapsed"
+                    type="button"
+                    aria-label="Cari menu"
+                    class="hidden w-full items-center justify-center rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white lg:flex"
+                    @click="openSidebarSearch"
+                    @mouseenter="showTooltip($event, 'Cari menu')"
+                    @mouseleave="hideTooltip"
+                >
+                    <NavIcon name="search" size-class="h-4 w-4" />
+                </button>
             </div>
 
-            <nav class="flex-1 space-y-4 overflow-y-auto px-3 py-3">
-                <div v-for="section in filteredNavSections" :key="section.key" class="space-y-1">
+            <nav
+                :class="[
+                    'flex-1 space-y-4 overflow-y-auto px-3 py-3',
+                    sidebarCollapsed ? 'lg:space-y-2 lg:px-2.5' : '',
+                ]"
+                @scroll="hideTooltip"
+            >
+                <div v-for="(section, sectionIndex) in filteredNavSections" :key="section.key" class="space-y-1">
+                    <div
+                        v-if="sidebarCollapsed && sectionIndex > 0"
+                        class="mx-2 my-1.5 hidden border-t border-slate-800 lg:block"
+                    />
+
                     <button
                         type="button"
-                        class="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 transition-colors hover:bg-slate-800/50 hover:text-slate-200"
+                        :class="[
+                            'flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 transition-colors hover:bg-slate-800/50 hover:text-slate-200',
+                            sidebarCollapsed ? 'lg:hidden' : '',
+                        ]"
                         :aria-expanded="isSectionOpen(section.key)"
                         @click="toggleSection(section.key)"
                     >
@@ -418,71 +534,127 @@ function isActiveNav(item) {
                         />
                     </button>
 
-                    <div v-show="isSectionOpen(section.key)" class="space-y-0.5 pl-0.5">
+                    <div
+                        :class="[
+                            'space-y-0.5 pl-0.5',
+                            isSectionOpen(section.key) ? 'block' : 'hidden',
+                            sidebarCollapsed ? 'lg:block lg:pl-0' : '',
+                        ]"
+                    >
                         <Link
                             v-for="item in section.items"
                             :key="item.href"
                             :href="item.href"
+                            :aria-label="sidebarCollapsed ? item.label : undefined"
                             :class="[
                                 'group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                                sidebarCollapsed ? 'lg:justify-center lg:gap-0 lg:px-0 lg:py-2.5' : '',
                                 isActiveNav(item)
                                     ? 'bg-slate-800 text-white shadow-xs'
                                     : 'text-slate-300 hover:bg-slate-800/60 hover:text-white',
                             ]"
-                            @click="mobileMenuOpen = false"
+                            @click="mobileMenuOpen = false; hideTooltip()"
+                            @mouseenter="showTooltip($event, item.label)"
+                            @mouseleave="hideTooltip"
                         >
                             <NavIcon
                                 :name="item.icon"
                                 :size-class="[
-                                    'h-4 w-4 shrink-0 transition-colors',
+                                    'shrink-0 transition-colors',
+                                    sidebarCollapsed ? 'h-4 w-4 lg:h-5 lg:w-5' : 'h-4 w-4',
                                     isActiveNav(item)
                                         ? 'text-indigo-400'
                                         : 'text-slate-400 group-hover:text-slate-200',
                                 ].join(' ')"
                             />
-                            <span class="truncate">{{ item.label }}</span>
+                            <span :class="['truncate', sidebarCollapsed ? 'lg:hidden' : '']">{{ item.label }}</span>
                         </Link>
                     </div>
                 </div>
 
                 <div
                     v-if="filteredNavSections.length === 0"
-                    class="rounded-lg border border-slate-800 bg-slate-800/40 px-3 py-4 text-center text-xs text-slate-400"
+                    :class="[
+                        'rounded-lg border border-slate-800 bg-slate-800/40 px-3 py-4 text-center text-xs text-slate-400',
+                        sidebarCollapsed ? 'lg:hidden' : '',
+                    ]"
                 >
                     Menu "{{ menuSearch }}" tidak ditemukan.
                 </div>
             </nav>
 
-            <div class="shrink-0 border-t border-slate-800 p-4">
+            <div
+                :class="[
+                    'shrink-0 border-t border-slate-800 p-4',
+                    sidebarCollapsed ? 'lg:px-2.5 lg:py-3' : '',
+                ]"
+            >
                 <Link
                     v-if="user"
                     href="/account/sessions"
-                    class="mb-3 block rounded-lg p-1.5 -mx-1.5 text-xs transition-colors hover:bg-slate-800/70"
-                    @click="mobileMenuOpen = false"
+                    :aria-label="sidebarCollapsed ? `${user.name}${user.role_name ? ` (${user.role_name})` : ''}` : undefined"
+                    :class="[
+                        'mb-3 block rounded-lg p-1.5 -mx-1.5 text-xs transition-colors hover:bg-slate-800/70',
+                        sidebarCollapsed ? 'lg:mx-0 lg:flex lg:justify-center lg:p-1' : '',
+                    ]"
+                    @click="mobileMenuOpen = false; hideTooltip()"
+                    @mouseenter="showTooltip($event, `${user.name}${user.role_name ? ` (${user.role_name})` : ''}`)"
+                    @mouseleave="hideTooltip"
                 >
-                    <div class="font-medium text-white">{{ user.name }}</div>
-                    <div v-if="user.username" class="truncate font-medium text-indigo-300">@{{ user.username }}</div>
-                    <div class="truncate text-slate-400">{{ user.email }}</div>
+                    <div :class="sidebarCollapsed ? 'lg:hidden' : ''">
+                        <div class="font-medium text-white">{{ user.name }}</div>
+                        <div v-if="user.username" class="truncate font-medium text-indigo-300">@{{ user.username }}</div>
+                        <div class="truncate text-slate-400">{{ user.email }}</div>
+                        <span
+                            v-if="user.role_name"
+                            class="mt-1 inline-block rounded bg-emerald-500/20 px-2 py-0.5 text-[11px] font-medium text-emerald-300"
+                        >
+                            {{ user.role_name }}
+                        </span>
+                    </div>
                     <span
-                        v-if="user.role_name"
-                        class="mt-1 inline-block rounded bg-emerald-500/20 px-2 py-0.5 text-[11px] font-medium text-emerald-300"
+                        v-if="sidebarCollapsed"
+                        class="hidden h-9 w-9 items-center justify-center rounded-lg bg-indigo-500/20 text-xs font-semibold text-indigo-300 lg:flex"
                     >
-                        {{ user.role_name }}
+                        {{ userInitials }}
                     </span>
                 </Link>
                 <button
                     type="button"
-                    class="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-800"
+                    :aria-label="sidebarCollapsed ? 'Keluar' : undefined"
+                    :class="[
+                        'flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-800',
+                        sidebarCollapsed ? 'lg:px-0 lg:py-2' : '',
+                    ]"
                     @click="logout"
+                    @mouseenter="showTooltip($event, 'Keluar')"
+                    @mouseleave="hideTooltip"
                 >
-                    <NavIcon name="logout" size-class="h-3.5 w-3.5" />
-                    <span>Keluar</span>
+                    <NavIcon
+                        name="logout"
+                        :size-class="sidebarCollapsed ? 'h-3.5 w-3.5 lg:h-4 lg:w-4' : 'h-3.5 w-3.5'"
+                    />
+                    <span :class="sidebarCollapsed ? 'lg:hidden' : ''">Keluar</span>
                 </button>
             </div>
         </aside>
 
+        <!-- Floating tooltip for desktop collapsed sidebar -->
+        <div
+            v-if="sidebarCollapsed && floatingTooltip"
+            :style="{ top: `${floatingTooltip.top}px` }"
+            class="pointer-events-none fixed left-[88px] z-50 hidden -translate-y-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg ring-1 ring-slate-700/80 lg:block"
+        >
+            {{ floatingTooltip.label }}
+        </div>
+
         <!-- Main content -->
-        <div class="lg:pl-64">
+        <div
+            :class="[
+                'transition-all duration-200',
+                sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64',
+            ]"
+        >
             <!-- Header + Active Branch/Warehouse Context Bar -->
             <header class="sticky top-0 z-30 border-b border-slate-200 bg-white">
                 <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -494,6 +666,19 @@ function isActiveNav(item) {
                         >
                             <span class="sr-only">Buka menu</span>
                             <NavIcon name="menu" size-class="h-5 w-5" />
+                        </button>
+                        <button
+                            type="button"
+                            class="hidden rounded-md border border-slate-200 p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 lg:inline-flex"
+                            :title="sidebarCollapsed ? 'Perluas sidebar' : 'Perkecil sidebar'"
+                            :aria-label="sidebarCollapsed ? 'Perluas sidebar' : 'Perkecil sidebar'"
+                            :aria-expanded="!sidebarCollapsed"
+                            @click="toggleSidebarCollapsed"
+                        >
+                            <NavIcon
+                                :name="sidebarCollapsed ? 'sidebar-expand' : 'sidebar-collapse'"
+                                size-class="h-5 w-5"
+                            />
                         </button>
                         <div>
                             <div class="text-xs font-medium uppercase tracking-wider text-slate-500">

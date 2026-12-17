@@ -24,6 +24,7 @@ const form = useForm({
     name: props.product?.name ?? '',
     product_type: props.product?.product_type ?? 'SERIALIZED',
     description: props.product?.description ?? '',
+    images_text: Array.isArray(props.product?.images) ? props.product.images.join('\n') : '',
     is_active: props.product?.is_active ?? true,
     initial_variant: {
         sku: '',
@@ -47,6 +48,11 @@ const availableUnits = computed(() => {
 
 function submit() {
     const raw = form.data();
+    const imagesList = (raw.images_text ?? '')
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+
     const payload = {
         category_id: Number(raw.category_id),
         brand_id: raw.brand_id === '' ? null : Number(raw.brand_id),
@@ -54,6 +60,7 @@ function submit() {
         name: raw.name,
         product_type: raw.product_type,
         description: raw.description,
+        images: imagesList,
         is_active: raw.is_active,
     };
 
@@ -180,6 +187,19 @@ function submit() {
                         rows="3"
                         class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                     />
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">URL Gambar Produk (Opsional)</label>
+                    <textarea
+                        v-model="form.images_text"
+                        rows="2"
+                        placeholder="https://example.com/produk-1.jpg&#10;Satu URL per baris (boleh dikosongkan)"
+                        class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs"
+                    />
+                    <p class="mt-1 text-xs text-slate-500">
+                        Opsional. Jika dikosongkan, website publik otomatis menampilkan gambar placeholder.
+                    </p>
                 </div>
 
                 <!-- Optional initial variant on create -->

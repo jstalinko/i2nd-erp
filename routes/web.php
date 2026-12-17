@@ -17,6 +17,7 @@ use App\Http\Controllers\Foundation\AuthSessionController;
 use App\Http\Controllers\Foundation\BranchController;
 use App\Http\Controllers\Foundation\CompanySettingsController;
 use App\Http\Controllers\Foundation\DashboardController;
+use App\Http\Controllers\Foundation\PublicWebsiteSettingsController;
 use App\Http\Controllers\Foundation\WarehouseController;
 use App\Http\Controllers\Governance\ApprovalController;
 use App\Http\Controllers\Governance\AuditLogController;
@@ -74,6 +75,13 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
     Route::get('/settings/company', [CompanySettingsController::class, 'edit'])->name('settings.company.edit');
     Route::put('/settings/company', [CompanySettingsController::class, 'update'])->name('settings.company.update');
+
+    Route::get('/settings/public-website', [PublicWebsiteSettingsController::class, 'edit'])->name('settings.public-website.edit');
+    Route::post('/settings/public-website/company', [PublicWebsiteSettingsController::class, 'updateCompany'])->name('settings.public-website.company.update');
+    Route::put('/settings/public-website/branches/{branch}', [PublicWebsiteSettingsController::class, 'updateBranchProfile'])->name('settings.public-website.branches.update');
+    Route::put('/settings/public-website/products/{product}', [PublicWebsiteSettingsController::class, 'updateProductProfile'])->name('settings.public-website.products.update');
+    Route::post('/settings/public-website/products/{product}/images', [PublicWebsiteSettingsController::class, 'storeProductImage'])->name('settings.public-website.products.images.store');
+    Route::delete('/settings/public-website/products/{product}/images/{image}', [PublicWebsiteSettingsController::class, 'destroyProductImage'])->name('settings.public-website.products.images.destroy');
 
     Route::get('/branches', [BranchController::class, 'index'])->name('branches.index');
     Route::get('/branches/export', [BranchController::class, 'export'])->name('branches.export');

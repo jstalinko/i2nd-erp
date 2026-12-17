@@ -67,6 +67,7 @@ class ProductCatalogService
                 'description' => isset($data['description']) && trim((string) $data['description']) !== ''
                     ? trim((string) $data['description'])
                     : null,
+                'images' => $this->normalizeImages($data['images'] ?? null),
                 'is_active' => array_key_exists('is_active', $data) ? (bool) $data['is_active'] : true,
             ]);
 
@@ -152,6 +153,10 @@ class ProductCatalogService
                     : null,
             ]);
 
+            if (array_key_exists('images', $data)) {
+                $product->images = $this->normalizeImages($data['images']);
+            }
+
             if (array_key_exists('is_active', $data)) {
                 $product->is_active = (bool) $data['is_active'];
             }
@@ -160,6 +165,23 @@ class ProductCatalogService
 
             return $product->refresh()->load(['category', 'brand']);
         });
+    }
+
+    /**
+     * @return list<string>|null
+     */
+    private function normalizeImages(mixed $raw): ?array
+    {
+        if (! is_array($raw)) {
+            return null;
+        }
+
+        $clean = array_values(array_unique(array_filter(
+            array_map(static fn (mixed $v): string => trim((string) $v), $raw),
+            static fn (string $v): bool => $v !== ''
+        )));
+
+        return $clean === [] ? null : $clean;
     }
 
     public function setProductActive(Product $product, bool $isActive): Product

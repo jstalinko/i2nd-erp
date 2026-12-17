@@ -423,3 +423,23 @@ test('discount exceeding threshold requires manager permission and credit sale r
         ->and($receivable->outstandingBalance())->toBe('100000.00')
         ->and($receivable->status)->toBe('PARTIALLY_PAID');
 });
+
+test('pos index loads accessible warehouses and catalog items with stock for cashier', function () {
+    $fx = setupPosFixture();
+
+    $response = $this->actingAs($fx['cashier'])
+        ->get('/sales/pos?warehouse_id='.$fx['storeWh']->id)
+        ->assertOk();
+
+    $page = $response->viewData('page');
+
+    expect($page['component'])->toBe('Sales/Pos')
+        ->and($page['props']['selectedWarehouseId'])->toBe($fx['storeWh']->id)
+        ->and($page['props']['warehouses'])->not->toBeEmpty()
+        ->and($page['props']['catalogItems'])->toHaveCount(2);
+
+    $bySku = collect($page['props']['catalogItems'])->keyBy('sku');
+    expect($bySku->get('IP15-128-BLK')['available_quantity'])->toBe('2')
+        ->and($bySku->get('IP15-128-BLK')['available_serials'])->toHaveCount(2)
+        ->and((float) $bySku->get('CASE-IP15-CLR')['available_quantity'])->toBe(10.0);
+});

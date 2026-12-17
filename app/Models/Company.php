@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Company extends Model
 {
@@ -81,6 +82,11 @@ class Company extends Model
     public function documentSequences(): HasMany
     {
         return $this->hasMany(DocumentSequence::class);
+    }
+
+    public function publicSetting(): HasOne
+    {
+        return $this->hasOne(CompanyPublicSetting::class);
     }
 
     public function scopeActive(Builder $query): Builder
