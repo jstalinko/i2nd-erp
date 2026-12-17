@@ -59,7 +59,7 @@ return new class extends Migration
             $table->foreignId('payment_method_id')->constrained('payment_methods')->restrictOnDelete();
             $table->foreignId('financial_account_id')->constrained('financial_accounts')->restrictOnDelete();
             $table->decimal('amount', 15, 2);
-            $table->timestamp('paid_at');
+            $table->timestamp('paid_at')->useCurrent();
             $table->string('status', 20)->default('POSTED');
             $table->string('reference_type', 80)->nullable();
             $table->unsignedBigInteger('reference_id')->nullable();
@@ -94,7 +94,7 @@ return new class extends Migration
             $table->unsignedBigInteger('source_id')->nullable();
             $table->foreignId('reversed_transaction_id')->nullable()->constrained('financial_transactions')->restrictOnDelete();
             $table->string('status', 20)->default('POSTED');
-            $table->timestamp('posted_at');
+            $table->timestamp('posted_at')->useCurrent();
             $table->foreignId('posted_by')->constrained('users')->restrictOnDelete();
             $table->timestamps();
 

@@ -35,7 +35,7 @@ return new class extends Migration
             $table->decimal('amount', 15, 2)->nullable();
             $table->foreignId('requested_by')->constrained('users')->restrictOnDelete();
             $table->string('status', 30)->default('PENDING');
-            $table->timestamp('submitted_at');
+            $table->timestamp('submitted_at')->useCurrent();
             $table->timestamp('completed_at')->nullable();
             $table->timestamps();
 
@@ -65,7 +65,7 @@ return new class extends Migration
             $table->string('action', 40);
             $table->string('notes', 500)->nullable();
             $table->json('metadata')->nullable();
-            $table->timestamp('created_at');
+            $table->timestamp('created_at')->useCurrent();
 
             $table->index(['approval_request_id', 'created_at'], 'approval_histories_req_created_index');
         });
@@ -83,7 +83,7 @@ return new class extends Migration
             $table->json('new_values')->nullable();
             $table->string('ip_address', 45)->nullable();
             $table->string('user_agent', 500)->nullable();
-            $table->timestamp('created_at');
+            $table->timestamp('created_at')->useCurrent();
 
             $table->index(['company_id', 'created_at'], 'audit_logs_company_created_index');
             $table->index(['module', 'action'], 'audit_logs_module_action_index');

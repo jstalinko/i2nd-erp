@@ -50,7 +50,7 @@ return new class extends Migration
             $table->text('cosmetic_notes')->nullable();
             $table->string('inspection_result', 30)->default('PASS');
             $table->foreignId('inspected_by')->constrained('users')->restrictOnDelete();
-            $table->timestamp('inspected_at');
+            $table->timestamp('inspected_at')->useCurrent();
             $table->timestamps();
 
             $table->index(['imei1'], 'used_phone_insp_imei1_index');

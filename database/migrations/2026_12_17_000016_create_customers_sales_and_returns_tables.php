@@ -32,7 +32,7 @@ return new class extends Migration
             $table->string('invoice_number', 60);
             $table->foreignId('customer_id')->nullable()->constrained('customers')->restrictOnDelete();
             $table->foreignId('cashier_id')->constrained('users')->restrictOnDelete();
-            $table->timestamp('sale_date');
+            $table->timestamp('sale_date')->useCurrent();
             $table->string('status', 30)->default('DRAFT');
             $table->decimal('subtotal', 15, 2)->default(0);
             $table->decimal('discount_total', 15, 2)->default(0);

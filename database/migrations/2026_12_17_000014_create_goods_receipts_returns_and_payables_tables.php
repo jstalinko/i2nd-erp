@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('warehouse_id')->constrained('warehouses')->restrictOnDelete();
             $table->foreignId('purchase_order_id')->constrained('purchase_orders')->restrictOnDelete();
             $table->string('receipt_number', 60);
-            $table->timestamp('received_at');
+            $table->timestamp('received_at')->useCurrent();
             $table->string('status', 20)->default('DRAFT');
             $table->text('notes')->nullable();
             $table->foreignId('received_by')->constrained('users')->restrictOnDelete();

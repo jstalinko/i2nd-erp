@@ -23,7 +23,7 @@ return new class extends Migration
             $table->string('status', 30)->default('DRAFT');
             $table->text('notes')->nullable();
             $table->string('rejected_reason', 500)->nullable();
-            $table->timestamp('requested_at');
+            $table->timestamp('requested_at')->useCurrent();
             $table->timestamp('approved_at')->nullable();
             $table->timestamp('shipped_at')->nullable();
             $table->timestamp('received_at')->nullable();

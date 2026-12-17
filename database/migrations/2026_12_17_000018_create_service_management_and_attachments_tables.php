@@ -50,7 +50,7 @@ return new class extends Migration
             $table->timestamp('qc_passed_at')->nullable();
             $table->foreignId('qc_passed_by')->nullable()->constrained('users')->restrictOnDelete();
             $table->text('qc_notes')->nullable();
-            $table->timestamp('received_at');
+            $table->timestamp('received_at')->useCurrent();
             $table->timestamp('promised_at')->nullable();
             $table->timestamp('delivered_at')->nullable();
             $table->foreignId('created_by')->constrained('users')->restrictOnDelete();
@@ -102,7 +102,7 @@ return new class extends Migration
             $table->string('to_status', 30);
             $table->foreignId('changed_by')->constrained('users')->restrictOnDelete();
             $table->string('notes', 500)->nullable();
-            $table->timestamp('created_at');
+            $table->timestamp('created_at')->useCurrent();
 
             $table->index(['service_ticket_id', 'created_at'], 'service_histories_ticket_created_index');
         });
