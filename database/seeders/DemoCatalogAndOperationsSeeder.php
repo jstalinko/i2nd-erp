@@ -116,6 +116,7 @@ class DemoCatalogAndOperationsSeeder extends Seeder
                 'type' => ProductType::SERIALIZED,
                 'cat' => 'SMARTPHONE',
                 'brand' => 'APPLE',
+                'images' => ['/images/products/iphone-apple.png', '/images/products/iphone-duo.jpg'],
                 'variants' => [
                     ['sku' => 'IP15P-256-NAT', 'variant_name' => '256GB Natural Titanium', 'color' => 'Natural Titanium', 'capacity' => '256GB', 'condition' => ProductCondition::NEW, 'price' => '18999000.00', 'barcode' => '8991000001001'],
                     ['sku' => 'IP15P-512-BLK', 'variant_name' => '512GB Black Titanium', 'color' => 'Black Titanium', 'capacity' => '512GB', 'condition' => ProductCondition::NEW, 'price' => '22499000.00', 'barcode' => '8991000001002'],
@@ -127,6 +128,7 @@ class DemoCatalogAndOperationsSeeder extends Seeder
                 'type' => ProductType::SERIALIZED,
                 'cat' => 'USED-PHONE',
                 'brand' => 'APPLE',
+                'images' => ['/images/products/iphone-duo.jpg', '/images/products/iphone-apple.png'],
                 'variants' => [
                     ['sku' => 'IP13-128-MID-USD', 'variant_name' => '128GB Midnight (Used)', 'color' => 'Midnight', 'capacity' => '128GB', 'condition' => ProductCondition::USED, 'price' => '8750000.00', 'barcode' => '8991000001003'],
                 ],
@@ -137,6 +139,7 @@ class DemoCatalogAndOperationsSeeder extends Seeder
                 'type' => ProductType::SERIALIZED,
                 'cat' => 'SMARTPHONE',
                 'brand' => 'SAMSUNG',
+                'images' => ['https://placehold.co/800x600/1d1d1f/ffffff.png?text=Samsung+Galaxy+S24+Ultra'],
                 'variants' => [
                     ['sku' => 'S24U-256-GRY', 'variant_name' => '256GB Titanium Gray', 'color' => 'Titanium Gray', 'capacity' => '256GB', 'condition' => ProductCondition::NEW, 'price' => '19499000.00', 'barcode' => '8991000001004'],
                 ],
@@ -147,6 +150,7 @@ class DemoCatalogAndOperationsSeeder extends Seeder
                 'type' => ProductType::SERIALIZED,
                 'cat' => 'SMARTPHONE',
                 'brand' => 'XIAOMI',
+                'images' => ['https://placehold.co/800x600/18181b/f4f4f5.png?text=Xiaomi+14'],
                 'variants' => [
                     ['sku' => 'XM14-256-BLK', 'variant_name' => '256GB Black', 'color' => 'Black', 'capacity' => '256GB', 'condition' => ProductCondition::NEW, 'price' => '11999000.00', 'barcode' => '8991000001005'],
                 ],
@@ -157,6 +161,7 @@ class DemoCatalogAndOperationsSeeder extends Seeder
                 'type' => ProductType::QUANTITY,
                 'cat' => 'ACCESSORY',
                 'brand' => 'ANKER',
+                'images' => ['https://placehold.co/800x600/f5f5f7/1d1d1f.png?text=Anker+Nano+30W'],
                 'variants' => [
                     ['sku' => 'ANK-NANO30-WHT', 'variant_name' => 'White', 'color' => 'White', 'capacity' => null, 'condition' => ProductCondition::NEW, 'price' => '299000.00', 'barcode' => '8992000002001'],
                 ],
@@ -167,6 +172,7 @@ class DemoCatalogAndOperationsSeeder extends Seeder
                 'type' => ProductType::QUANTITY,
                 'cat' => 'ACCESSORY',
                 'brand' => 'BASEUS',
+                'images' => ['https://placehold.co/800x600/f5f5f7/1d1d1f.png?text=Baseus+USB-C+100W'],
                 'variants' => [
                     ['sku' => 'BAS-CBL100-1M', 'variant_name' => '1 Meter Black', 'color' => 'Black', 'capacity' => '1M', 'condition' => ProductCondition::NEW, 'price' => '95000.00', 'barcode' => '8992000002002'],
                 ],
@@ -177,6 +183,7 @@ class DemoCatalogAndOperationsSeeder extends Seeder
                 'type' => ProductType::QUANTITY,
                 'cat' => 'ACCESSORY',
                 'brand' => 'BASEUS',
+                'images' => ['https://placehold.co/800x600/f5f5f7/1d1d1f.png?text=Tempered+Glass+iPhone+15+Pro'],
                 'variants' => [
                     ['sku' => 'TG-IP15P-SPY', 'variant_name' => 'Clear Privacy', 'color' => null, 'capacity' => null, 'condition' => ProductCondition::NEW, 'price' => '125000.00', 'barcode' => '8992000002003'],
                 ],
@@ -212,9 +219,14 @@ class DemoCatalogAndOperationsSeeder extends Seeder
                     'brand_id' => $brands[$spec['brand']]->id,
                     'name' => $spec['name'],
                     'product_type' => $spec['type']->value,
+                    'images' => $spec['images'] ?? null,
                     'is_active' => true,
                 ]
             );
+
+            if (isset($spec['images']) && ($product->images === null || $product->images === [])) {
+                $product->forceFill(['images' => $spec['images']])->save();
+            }
 
             foreach ($spec['variants'] as $vSpec) {
                 $variant = ProductVariant::query()->firstOrCreate(

@@ -26,12 +26,12 @@ const displayImageUrl = computed(() => {
     class="group flex flex-col overflow-hidden rounded-[24px] bg-[#f5f5f7] transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-[#efeff2] hover:shadow-[0_20px_40px_-24px_rgba(0,0,0,0.18)]"
   >
     <!-- Product Visual Stage -->
-    <div class="relative aspect-[4/3] w-full overflow-hidden bg-[#f5f5f7]">
+    <div class="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-white p-5">
       <img
         :src="displayImageUrl"
         :alt="product.name"
         loading="lazy"
-        class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        class="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
         @error="imageFailed = true"
       />
 

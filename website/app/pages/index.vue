@@ -168,11 +168,11 @@ useSeoMeta({
                 Mulai dari <span class="font-bold text-white">{{ spotlightProduct.price.display }}</span>
               </p>
 
-              <div class="mt-5 overflow-hidden rounded-2xl bg-white/10">
+              <div class="mt-5 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-white p-5">
                 <img
-                  :src="spotlightProduct.image || `https://placehold.co/600x450/2c2c2e/ffffff.png?text=${encodeURIComponent(spotlightProduct.name)}`"
+                  :src="spotlightProduct.image || `https://placehold.co/600x450/f5f5f7/1d1d1f.png?text=${encodeURIComponent(spotlightProduct.name)}`"
                   :alt="spotlightProduct.name"
-                  class="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  class="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
                 />
               </div>
 

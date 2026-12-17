@@ -113,9 +113,13 @@ class Product extends Model
                 continue;
             }
             $trimmed = trim($raw);
-            $url = (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://'))
-                ? $trimmed
-                : Storage::disk('public')->url($trimmed);
+            if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://')) {
+                $url = $trimmed;
+            } elseif (str_starts_with($trimmed, '/')) {
+                $url = url($trimmed);
+            } else {
+                $url = Storage::disk('public')->url($trimmed);
+            }
 
             if (isset($seen[$url])) {
                 continue;

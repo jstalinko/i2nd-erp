@@ -192,11 +192,11 @@ useHead({
         <div class="lg:col-span-6">
           <div class="lg:sticky lg:top-24">
             <div class="overflow-hidden rounded-[28px] bg-[#f5f5f7] p-4 sm:p-6">
-              <div class="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-[#f5f5f7]">
+              <div class="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-white p-6">
                 <img
                   :src="activeImageUrl"
                   :alt="product.images?.[selectedImageIndex]?.alt_text || product.name"
-                  class="h-full w-full object-cover transition duration-500 ease-out"
+                  class="h-full w-full object-contain transition duration-500 ease-out"
                   @error="imageFailed = true"
                 />
               </div>
@@ -206,11 +206,11 @@ useHead({
                   v-for="(img, idx) in product.images"
                   :key="img.id ?? img.url"
                   type="button"
-                  class="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 bg-white transition"
+                  class="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 bg-white p-1.5 transition"
                   :class="selectedImageIndex === idx ? 'border-[#1d1d1f]' : 'border-transparent opacity-70 hover:opacity-100'"
                   @click="selectedImageIndex = idx"
                 >
-                  <img :src="img.url" :alt="img.alt_text" class="h-full w-full object-cover" />
+                  <img :src="img.url" :alt="img.alt_text" class="h-full w-full object-contain" />
                 </button>
               </div>
             </div>

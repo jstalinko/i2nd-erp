@@ -92,8 +92,40 @@ class PublicCatalogProfileSeeder extends Seeder
             );
         }
 
+        $seedImagesBySku = [
+            'PROD-IP15P' => [
+                '/images/products/iphone-apple.png',
+                '/images/products/iphone-duo.jpg',
+            ],
+            'PROD-IP13-USD' => [
+                '/images/products/iphone-duo.jpg',
+                '/images/products/iphone-apple.png',
+            ],
+            'PROD-S24U' => [
+                'https://placehold.co/800x600/1d1d1f/ffffff.png?text=Samsung+Galaxy+S24+Ultra',
+            ],
+            'PROD-XM14' => [
+                'https://placehold.co/800x600/18181b/f4f4f5.png?text=Xiaomi+14',
+            ],
+            'PROD-CHG-ANK30' => [
+                'https://placehold.co/800x600/f5f5f7/1d1d1f.png?text=Anker+Nano+30W',
+            ],
+            'PROD-CBL-BAS100' => [
+                'https://placehold.co/800x600/f5f5f7/1d1d1f.png?text=Baseus+USB-C+100W',
+            ],
+            'PROD-TG-IP15P' => [
+                'https://placehold.co/800x600/f5f5f7/1d1d1f.png?text=Tempered+Glass+iPhone+15+Pro',
+            ],
+        ];
+
         $products = Product::query()->forCompany($company->id)->with('category')->orderBy('id')->get();
         foreach ($products as $idx => $product) {
+            if (isset($seedImagesBySku[$product->sku])) {
+                $product->forceFill([
+                    'images' => $seedImagesBySku[$product->sku],
+                ])->save();
+            }
+
             $baseSlug = Str::slug($product->name);
             $slug = $baseSlug !== '' ? $baseSlug : Str::slug($product->sku);
             if (ProductPublicProfile::query()->where('company_id', $company->id)->where('slug', $slug)->where('product_id', '!=', $product->id)->exists()) {
