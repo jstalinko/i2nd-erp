@@ -104,6 +104,8 @@ function applyFilters() {
                                 <th class="px-5 py-3">Nama Cabang</th>
                                 <th class="px-5 py-3">Kota / Provinsi</th>
                                 <th class="px-5 py-3">Telepon</th>
+                                <th class="px-5 py-3">Jam Kerja</th>
+                                <th class="px-5 py-3">Google Maps</th>
                                 <th class="px-5 py-3">Gudang</th>
                                 <th class="px-5 py-3">Status</th>
                                 <th class="px-5 py-3 text-right">Aksi</th>
@@ -119,6 +121,34 @@ function applyFilters() {
                                     {{ branch.city }}, {{ branch.province }}
                                 </td>
                                 <td class="px-5 py-3 text-slate-600">{{ branch.phone || '-' }}</td>
+                                <td class="px-5 py-3 text-slate-600">
+                                    <div class="font-mono text-xs font-medium text-slate-800">
+                                        {{ branch.work_start_time || '09:00' }} – {{ branch.work_end_time || '17:00' }}
+                                    </div>
+                                    <div class="text-[11px] text-slate-500">
+                                        Radius {{ branch.attendance_radius_meters ?? 100 }} m
+                                    </div>
+                                </td>
+                                <td class="px-5 py-3 text-slate-600">
+                                    <div v-if="branch.resolved_google_maps_url || (branch.latitude !== null && branch.longitude !== null)" class="space-y-0.5">
+                                        <a
+                                            v-if="branch.resolved_google_maps_url"
+                                            :href="branch.resolved_google_maps_url"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="inline-block text-xs font-medium text-blue-700 hover:text-blue-900 hover:underline"
+                                        >
+                                            Buka Peta ↗
+                                        </a>
+                                        <div
+                                            v-if="branch.latitude !== null && branch.longitude !== null"
+                                            class="font-mono text-[11px] text-slate-500"
+                                        >
+                                            {{ branch.latitude }}, {{ branch.longitude }}
+                                        </div>
+                                    </div>
+                                    <span v-else>-</span>
+                                </td>
                                 <td class="px-5 py-3 text-slate-600">{{ branch.warehouses_count }}</td>
                                 <td class="px-5 py-3">
                                     <span
@@ -142,7 +172,7 @@ function applyFilters() {
                                 </td>
                             </tr>
                             <tr v-if="branches.data.length === 0">
-                                <td colspan="7" class="px-5 py-8 text-center text-slate-500">
+                                <td colspan="9" class="px-5 py-8 text-center text-slate-500">
                                     Tidak ada cabang ditemukan.
                                 </td>
                             </tr>

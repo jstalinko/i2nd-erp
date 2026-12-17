@@ -24,7 +24,28 @@ const form = useForm({
     province: props.branch?.province ?? '',
     postal_code: props.branch?.postal_code ?? '',
     phone: props.branch?.phone ?? '',
+    google_maps_url: props.branch?.google_maps_url ?? '',
+    latitude: props.branch?.latitude ?? '',
+    longitude: props.branch?.longitude ?? '',
+    work_start_time: props.branch?.work_start_time ?? '09:00',
+    work_end_time: props.branch?.work_end_time ?? '17:00',
+    attendance_radius_meters: props.branch?.attendance_radius_meters ?? 100,
     is_active: props.branch?.is_active ?? true,
+});
+
+const previewMapsUrl = computed(() => {
+    const url = String(form.google_maps_url ?? '').trim();
+    if (url !== '') {
+        return url;
+    }
+
+    const lat = String(form.latitude ?? '').trim();
+    const lng = String(form.longitude ?? '').trim();
+    if (lat !== '' && lng !== '') {
+        return `https://www.google.com/maps?q=${encodeURIComponent(lat)},${encodeURIComponent(lng)}`;
+    }
+
+    return null;
 });
 
 function submit() {
@@ -153,6 +174,136 @@ function submit() {
                         class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm sm:max-w-xs"
                     />
                     <p v-if="form.errors.phone" class="mt-1 text-xs text-rose-600">{{ form.errors.phone }}</p>
+                </div>
+
+                <div class="space-y-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm font-semibold text-slate-800">Lokasi & Google Maps (Opsional)</h2>
+                            <p class="text-xs text-slate-500">
+                                Isi URL Google Maps dan/atau koordinat latitude & longitude cabang.
+                            </p>
+                        </div>
+                        <a
+                            v-if="previewMapsUrl"
+                            :href="previewMapsUrl"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="text-xs font-medium text-blue-700 hover:text-blue-900 hover:underline"
+                        >
+                            Buka di Google Maps ↗
+                        </a>
+                    </div>
+
+                    <div>
+                        <label for="google_maps_url" class="block text-sm font-medium text-slate-700">
+                            URL Google Maps
+                        </label>
+                        <input
+                            id="google_maps_url"
+                            v-model="form.google_maps_url"
+                            type="url"
+                            placeholder="https://maps.google.com/..."
+                            class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                        />
+                        <p v-if="form.errors.google_maps_url" class="mt-1 text-xs text-rose-600">
+                            {{ form.errors.google_maps_url }}
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="latitude" class="block text-sm font-medium text-slate-700">Latitude</label>
+                            <input
+                                id="latitude"
+                                v-model="form.latitude"
+                                type="number"
+                                step="any"
+                                min="-90"
+                                max="90"
+                                placeholder="-6.5888"
+                                class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm"
+                            />
+                            <p v-if="form.errors.latitude" class="mt-1 text-xs text-rose-600">
+                                {{ form.errors.latitude }}
+                            </p>
+                        </div>
+
+                        <div>
+                            <label for="longitude" class="block text-sm font-medium text-slate-700">Longitude</label>
+                            <input
+                                id="longitude"
+                                v-model="form.longitude"
+                                type="number"
+                                step="any"
+                                min="-180"
+                                max="180"
+                                placeholder="110.6684"
+                                class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm"
+                            />
+                            <p v-if="form.errors.longitude" class="mt-1 text-xs text-rose-600">
+                                {{ form.errors.longitude }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4">
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-800">Jam Kerja & Absensi Cabang</h2>
+                        <p class="text-xs text-slate-500">
+                            Atur jam masuk, jam keluar kerja, dan radius maksimal absensi karyawan (maksimal 100 meter dari koordinat cabang).
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                        <div>
+                            <label for="work_start_time" class="block text-sm font-medium text-slate-700">Jam Masuk Kerja</label>
+                            <input
+                                id="work_start_time"
+                                v-model="form.work_start_time"
+                                type="time"
+                                required
+                                class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm"
+                            />
+                            <p v-if="form.errors.work_start_time" class="mt-1 text-xs text-rose-600">
+                                {{ form.errors.work_start_time }}
+                            </p>
+                        </div>
+
+                        <div>
+                            <label for="work_end_time" class="block text-sm font-medium text-slate-700">Jam Keluar Kerja</label>
+                            <input
+                                id="work_end_time"
+                                v-model="form.work_end_time"
+                                type="time"
+                                required
+                                class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm"
+                            />
+                            <p v-if="form.errors.work_end_time" class="mt-1 text-xs text-rose-600">
+                                {{ form.errors.work_end_time }}
+                            </p>
+                        </div>
+
+                        <div>
+                            <label for="attendance_radius_meters" class="block text-sm font-medium text-slate-700">
+                                Radius Absensi (meter)
+                            </label>
+                            <input
+                                id="attendance_radius_meters"
+                                v-model.number="form.attendance_radius_meters"
+                                type="number"
+                                min="10"
+                                max="100"
+                                required
+                                class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm"
+                            />
+                            <p class="mt-1 text-[11px] text-slate-500">Maksimal 100 meter.</p>
+                            <p v-if="form.errors.attendance_radius_meters" class="mt-1 text-xs text-rose-600">
+                                {{ form.errors.attendance_radius_meters }}
+                            </p>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="flex items-center justify-between border-t border-slate-200 pt-4">

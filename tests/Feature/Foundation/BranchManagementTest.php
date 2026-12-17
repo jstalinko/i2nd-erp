@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Branch;
+use App\Models\BranchPublicProfile;
 use App\Models\Company;
 use App\Models\User;
 use App\Models\UserBranchAccess;
@@ -196,4 +197,89 @@ test('admin from company A cannot access or edit branch from company B', functio
             'province' => 'Hacked',
         ])
         ->assertForbidden();
+});
+
+test('admin can save and update google maps url, latitude, and longitude on branch', function () {
+    $company = Company::factory()->create();
+    $admin = User::factory()->forCompany($company)->admin()->create();
+
+    $this->actingAs($admin)
+        ->post('/branches', [
+            'code' => 'SMG-01',
+            'name' => 'Cabang Semarang',
+            'address' => 'Jl. Pandanaran No. 10',
+            'city' => 'Semarang',
+            'province' => 'Jawa Tengah',
+            'postal_code' => '50134',
+            'phone' => '024-8310001',
+            'google_maps_url' => 'https://maps.google.com/?q=Cabang+Semarang',
+            'latitude' => -6.9845123,
+            'longitude' => 110.4158765,
+        ])
+        ->assertRedirect();
+
+    $branch = Branch::query()->where('code', 'SMG-01')->firstOrFail();
+
+    expect($branch->google_maps_url)->toBe('https://maps.google.com/?q=Cabang+Semarang')
+        ->and($branch->latitude)->toBe(-6.9845123)
+        ->and($branch->longitude)->toBe(110.4158765);
+
+    BranchPublicProfile::query()->create([
+        'company_id' => $company->id,
+        'branch_id' => $branch->id,
+        'slug' => 'semarang',
+        'latitude' => $branch->latitude,
+        'longitude' => $branch->longitude,
+        'google_maps_url' => $branch->google_maps_url,
+        'is_public' => true,
+    ]);
+
+    // Update coordinates and clear explicit google_maps_url -> should fall back to lat/lng URL and sync profile
+    $this->actingAs($admin)
+        ->put("/branches/{$branch->id}", [
+            'code' => 'SMG-01',
+            'name' => 'Cabang Semarang Pusat',
+            'address' => 'Jl. Pandanaran No. 10',
+            'city' => 'Semarang',
+            'province' => 'Jawa Tengah',
+            'google_maps_url' => '',
+            'latitude' => -6.9901,
+            'longitude' => 110.4229,
+        ])
+        ->assertRedirect();
+
+    $branch->refresh()->load('publicProfile');
+
+    expect($branch->google_maps_url)->toBeNull()
+        ->and($branch->latitude)->toBe(-6.9901)
+        ->and($branch->longitude)->toBe(110.4229)
+        ->and($branch->resolvedGoogleMapsUrl())->toBe('https://www.google.com/maps?q=-6.9901,110.4229')
+        ->and($branch->publicProfile->google_maps_url)->toBeNull()
+        ->and($branch->publicProfile->latitude)->toBe(-6.9901)
+        ->and($branch->publicProfile->longitude)->toBe(110.4229);
+
+    $this->actingAs($admin)
+        ->getJson("/branches/{$branch->id}")
+        ->assertOk()
+        ->assertJsonPath('data.latitude', -6.9901)
+        ->assertJsonPath('data.longitude', 110.4229)
+        ->assertJsonPath('data.resolved_google_maps_url', 'https://www.google.com/maps?q=-6.9901,110.4229');
+});
+
+test('branch location fields reject invalid latitude, longitude, and google maps url', function () {
+    $company = Company::factory()->create();
+    $admin = User::factory()->forCompany($company)->admin()->create();
+
+    $this->actingAs($admin)
+        ->post('/branches', [
+            'code' => 'ERR-01',
+            'name' => 'Cabang Invalid',
+            'address' => 'Jl. Salah',
+            'city' => 'Jakarta',
+            'province' => 'DKI Jakarta',
+            'google_maps_url' => 'not-a-valid-url',
+            'latitude' => 95.5,
+            'longitude' => -190.2,
+        ])
+        ->assertSessionHasErrors(['google_maps_url', 'latitude', 'longitude']);
 });

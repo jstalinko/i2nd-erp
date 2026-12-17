@@ -27,6 +27,12 @@ class Branch extends Model
         'province',
         'postal_code',
         'phone',
+        'latitude',
+        'longitude',
+        'google_maps_url',
+        'work_start_time',
+        'work_end_time',
+        'attendance_radius_meters',
         'is_active',
     ];
 
@@ -36,6 +42,9 @@ class Branch extends Model
     protected function casts(): array
     {
         return [
+            'latitude' => 'float',
+            'longitude' => 'float',
+            'attendance_radius_meters' => 'integer',
             'is_active' => 'boolean',
         ];
     }
@@ -63,6 +72,11 @@ class Branch extends Model
     public function publicProfile(): HasOne
     {
         return $this->hasOne(BranchPublicProfile::class);
+    }
+
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(Attendance::class);
     }
 
     public function scopeActive(Builder $query): Builder
@@ -95,5 +109,18 @@ class Branch extends Model
         return $this->documentSequences()
             ->where('current_number', '>', 0)
             ->exists();
+    }
+
+    public function resolvedGoogleMapsUrl(): ?string
+    {
+        if ($this->google_maps_url !== null && trim($this->google_maps_url) !== '') {
+            return trim($this->google_maps_url);
+        }
+
+        if ($this->latitude !== null && $this->longitude !== null) {
+            return sprintf('https://www.google.com/maps?q=%s,%s', $this->latitude, $this->longitude);
+        }
+
+        return null;
     }
 }

@@ -188,6 +188,13 @@ const navSections = computed(() => {
                 { label: 'Gudang', href: '/warehouses', match: '/warehouses', icon: 'warehouse', keywords: 'warehouse transit store main' },
             ],
         },
+        {
+            key: 'attendance',
+            title: 'Absensi',
+            items: [
+                { label: 'Absensi', href: '/attendances', match: '/attendances', icon: 'attendance', keywords: 'absensi kehadiran clock in clock out masuk keluar pulang selfie gps radius karyawan' },
+            ],
+        },
     ];
 
     if (hasPermission('catalog.view') || hasPermission('catalog.manage')) {

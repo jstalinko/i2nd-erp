@@ -45,6 +45,7 @@ class RbacCatalogService
             ['code' => 'reports.export', 'name' => 'Ekspor Laporan & Data', 'module' => 'reports'],
             ['code' => 'users.manage', 'name' => 'Kelola Pengguna & Akses Cabang', 'module' => 'identity'],
             ['code' => 'roles.manage', 'name' => 'Kelola Role & Permission', 'module' => 'identity'],
+            ['code' => 'attendance.view_all', 'name' => 'Lihat Rekap Absensi Semua Karyawan', 'module' => 'attendance'],
             ['code' => 'audit.view', 'name' => 'Lihat Audit Trail', 'module' => 'audit'],
         ];
     }
@@ -125,6 +126,7 @@ class RbacCatalogService
                     'inventory.view',
                     'finance.view',
                     'reports.export',
+                    'attendance.view_all',
                     'audit.view',
                 ],
             ],
@@ -153,6 +155,7 @@ class RbacCatalogService
                     'service.manage',
                     'finance.view',
                     'reports.export',
+                    'attendance.view_all',
                 ],
             ],
             [

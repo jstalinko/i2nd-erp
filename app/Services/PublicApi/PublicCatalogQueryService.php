@@ -131,6 +131,14 @@ class PublicCatalogQueryService
             ? trim($profile->public_phone)
             : $branch->phone;
 
+        $latitude = $profile?->latitude ?? $branch->latitude;
+        $longitude = $profile?->longitude ?? $branch->longitude;
+        $googleMapsUrl = $profile?->resolvedGoogleMapsUrl() ?? $branch->resolvedGoogleMapsUrl();
+
+        if ($googleMapsUrl === null && $latitude !== null && $longitude !== null) {
+            $googleMapsUrl = sprintf('https://www.google.com/maps?q=%s,%s', $latitude, $longitude);
+        }
+
         return [
             'id' => $branch->id,
             'code' => $branch->code,
@@ -142,9 +150,9 @@ class PublicCatalogQueryService
             'postal_code' => $branch->postal_code,
             'phone' => $phone,
             'whatsapp' => PublicSlugHelper::normalizeWhatsapp($profile?->whatsapp),
-            'latitude' => $profile?->latitude,
-            'longitude' => $profile?->longitude,
-            'google_maps_url' => $profile?->resolvedGoogleMapsUrl(),
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+            'google_maps_url' => $googleMapsUrl,
             'opening_hours' => $profile?->opening_hours,
             'is_active' => $branch->is_active,
         ];

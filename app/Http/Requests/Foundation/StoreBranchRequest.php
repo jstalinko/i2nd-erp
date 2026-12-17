@@ -15,10 +15,22 @@ class StoreBranchRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $updates = [];
+
         if ($this->has('code')) {
-            $this->merge([
-                'code' => strtoupper(trim((string) $this->input('code'))),
-            ]);
+            $updates['code'] = strtoupper(trim((string) $this->input('code')));
+        }
+
+        foreach (['latitude', 'longitude', 'google_maps_url', 'work_start_time', 'work_end_time', 'attendance_radius_meters'] as $field) {
+            if ($this->has($field)) {
+                $raw = $this->input($field);
+                $trimmed = is_string($raw) ? trim($raw) : $raw;
+                $updates[$field] = $trimmed === '' ? null : $trimmed;
+            }
+        }
+
+        if ($updates !== []) {
+            $this->merge($updates);
         }
     }
 
@@ -45,6 +57,12 @@ class StoreBranchRequest extends FormRequest
             'province' => ['required', 'string', 'max:100'],
             'postal_code' => ['nullable', 'string', 'max:20'],
             'phone' => ['nullable', 'string', 'max:30'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'google_maps_url' => ['nullable', 'url', 'max:500'],
+            'work_start_time' => ['nullable', 'date_format:H:i'],
+            'work_end_time' => ['nullable', 'date_format:H:i'],
+            'attendance_radius_meters' => ['nullable', 'integer', 'min:10', 'max:100'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

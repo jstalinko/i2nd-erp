@@ -1,19 +1,20 @@
 const ROLE_SECTION_PRIORITY = {
-    CASHIER: ['sales', 'inventory', 'catalog', 'operational', 'settings'],
-    SALES: ['sales', 'inventory', 'catalog', 'operational', 'settings'],
-    TECHNICIAN: ['service', 'inventory', 'catalog', 'operational', 'settings'],
-    WAREHOUSE_STAFF: ['inventory', 'purchasing', 'catalog', 'operational', 'settings'],
-    PURCHASING: ['purchasing', 'catalog', 'inventory', 'governance', 'operational', 'settings'],
-    FINANCE: ['finance', 'governance', 'sales', 'purchasing', 'operational', 'settings'],
-    AUDITOR: ['governance', 'finance', 'operational', 'sales', 'purchasing', 'inventory', 'service', 'catalog', 'settings'],
-    BRANCH_MANAGER: ['operational', 'sales', 'inventory', 'service', 'purchasing', 'finance', 'governance', 'catalog', 'settings'],
-    OWNER: ['operational', 'sales', 'inventory', 'purchasing', 'service', 'catalog', 'finance', 'governance', 'settings'],
-    SUPER_ADMIN: ['operational', 'sales', 'inventory', 'purchasing', 'service', 'catalog', 'finance', 'governance', 'settings'],
-    ADMIN: ['operational', 'sales', 'inventory', 'purchasing', 'service', 'catalog', 'finance', 'governance', 'settings'],
+    CASHIER: ['attendance', 'sales', 'inventory', 'catalog', 'operational', 'settings'],
+    SALES: ['attendance', 'sales', 'inventory', 'catalog', 'operational', 'settings'],
+    TECHNICIAN: ['attendance', 'service', 'inventory', 'catalog', 'operational', 'settings'],
+    WAREHOUSE_STAFF: ['attendance', 'inventory', 'purchasing', 'catalog', 'operational', 'settings'],
+    PURCHASING: ['attendance', 'purchasing', 'catalog', 'inventory', 'governance', 'operational', 'settings'],
+    FINANCE: ['attendance', 'finance', 'governance', 'sales', 'purchasing', 'operational', 'settings'],
+    AUDITOR: ['attendance', 'governance', 'finance', 'operational', 'sales', 'purchasing', 'inventory', 'service', 'catalog', 'settings'],
+    BRANCH_MANAGER: ['attendance', 'operational', 'sales', 'inventory', 'service', 'purchasing', 'finance', 'governance', 'catalog', 'settings'],
+    OWNER: ['operational', 'attendance', 'sales', 'inventory', 'purchasing', 'service', 'catalog', 'finance', 'governance', 'settings'],
+    SUPER_ADMIN: ['operational', 'attendance', 'sales', 'inventory', 'purchasing', 'service', 'catalog', 'finance', 'governance', 'settings'],
+    ADMIN: ['operational', 'attendance', 'sales', 'inventory', 'purchasing', 'service', 'catalog', 'finance', 'governance', 'settings'],
 };
 
 const DEFAULT_SECTION_ORDER = [
     'operational',
+    'attendance',
     'sales',
     'inventory',
     'purchasing',
@@ -29,6 +30,11 @@ export const CATEGORY_STYLES = {
         dot: 'bg-indigo-500',
         iconBg: 'bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white',
         borderHover: 'hover:border-indigo-300',
+    },
+    attendance: {
+        dot: 'bg-blue-600',
+        iconBg: 'bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white',
+        borderHover: 'hover:border-blue-300',
     },
     sales: {
         dot: 'bg-emerald-500',
@@ -120,6 +126,22 @@ export function buildPortalSections({ permissions = [], user = null }) {
         title: 'Operasional',
         description: 'Ringkasan performa serta data cabang dan gudang',
         items: operationalItems,
+    };
+
+    // Absensi Karyawan (tersedia untuk seluruh karyawan aktif)
+    sectionsByKey.attendance = {
+        key: 'attendance',
+        title: 'Absensi',
+        description: 'Absen masuk & keluar dengan foto selfie dan validasi radius 100 m dari cabang',
+        items: [
+            {
+                label: 'Absensi Karyawan',
+                subtitle: 'Jam masuk, jam keluar & selfie GPS',
+                href: '/attendances',
+                icon: 'attendance',
+                keywords: 'absensi kehadiran clock in clock out masuk keluar pulang selfie gps radius karyawan',
+            },
+        ],
     };
 
     // Penjualan & POS

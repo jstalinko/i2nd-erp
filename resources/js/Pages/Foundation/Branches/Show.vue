@@ -86,10 +86,45 @@ function toggleStatus() {
             </div>
 
             <!-- Info summary -->
-            <div class="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-3">
+            <div class="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-5">
                 <div>
                     <div class="text-xs font-medium uppercase text-slate-500">Telepon</div>
                     <div class="mt-1 text-sm font-medium text-slate-900">{{ branch.phone || '-' }}</div>
+                </div>
+                <div>
+                    <div class="text-xs font-medium uppercase text-slate-500">Jam Kerja & Radius</div>
+                    <div class="mt-1 text-sm font-medium text-slate-900 font-mono">
+                        {{ branch.work_start_time || '09:00' }} – {{ branch.work_end_time || '17:00' }}
+                    </div>
+                    <div class="text-xs text-slate-500">
+                        Radius maks. {{ branch.attendance_radius_meters ?? 100 }} m
+                    </div>
+                </div>
+                <div>
+                    <div class="text-xs font-medium uppercase text-slate-500">Lokasi / Google Maps</div>
+                    <div class="mt-1 space-y-0.5 text-sm">
+                        <a
+                            v-if="branch.resolved_google_maps_url"
+                            :href="branch.resolved_google_maps_url"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-block font-medium text-blue-700 hover:text-blue-900 hover:underline"
+                        >
+                            Buka Google Maps ↗
+                        </a>
+                        <div
+                            v-if="branch.latitude !== null && branch.longitude !== null"
+                            class="font-mono text-xs text-slate-600"
+                        >
+                            {{ branch.latitude }}, {{ branch.longitude }}
+                        </div>
+                        <div
+                            v-if="!branch.resolved_google_maps_url && (branch.latitude === null || branch.longitude === null)"
+                            class="font-medium text-slate-900"
+                        >
+                            -
+                        </div>
+                    </div>
                 </div>
                 <div>
                     <div class="text-xs font-medium uppercase text-slate-500">Total Gudang</div>

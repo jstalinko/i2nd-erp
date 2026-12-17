@@ -58,6 +58,13 @@ class BranchController extends Controller
                 'city' => $branch->city,
                 'province' => $branch->province,
                 'phone' => $branch->phone,
+                'latitude' => $branch->latitude,
+                'longitude' => $branch->longitude,
+                'google_maps_url' => $branch->google_maps_url,
+                'resolved_google_maps_url' => $branch->resolvedGoogleMapsUrl(),
+                'work_start_time' => $branch->work_start_time ?? '09:00',
+                'work_end_time' => $branch->work_end_time ?? '17:00',
+                'attendance_radius_meters' => (int) ($branch->attendance_radius_meters ?? 100),
                 'is_active' => $branch->is_active,
                 'warehouses_count' => $branch->warehouses_count,
             ]),
@@ -86,7 +93,7 @@ class BranchController extends Controller
                 return;
             }
 
-            fputcsv($handle, ['code', 'name', 'city', 'province', 'phone', 'warehouses_count', 'status']);
+            fputcsv($handle, ['code', 'name', 'city', 'province', 'phone', 'latitude', 'longitude', 'google_maps_url', 'work_start_time', 'work_end_time', 'attendance_radius_meters', 'warehouses_count', 'status']);
 
             foreach ($branches as $branch) {
                 fputcsv($handle, [
@@ -95,6 +102,12 @@ class BranchController extends Controller
                     $branch->city,
                     $branch->province,
                     $branch->phone ?? '',
+                    $branch->latitude ?? '',
+                    $branch->longitude ?? '',
+                    $branch->resolvedGoogleMapsUrl() ?? '',
+                    $branch->work_start_time ?? '09:00',
+                    $branch->work_end_time ?? '17:00',
+                    (int) ($branch->attendance_radius_meters ?? 100),
                     $branch->warehouses_count,
                     $branch->is_active ? 'ACTIVE' : 'INACTIVE',
                 ]);
@@ -159,6 +172,13 @@ class BranchController extends Controller
             'province' => $branch->province,
             'postal_code' => $branch->postal_code,
             'phone' => $branch->phone,
+            'latitude' => $branch->latitude,
+            'longitude' => $branch->longitude,
+            'google_maps_url' => $branch->google_maps_url,
+            'resolved_google_maps_url' => $branch->resolvedGoogleMapsUrl(),
+            'work_start_time' => $branch->work_start_time ?? '09:00',
+            'work_end_time' => $branch->work_end_time ?? '17:00',
+            'attendance_radius_meters' => (int) ($branch->attendance_radius_meters ?? 100),
             'is_active' => $branch->is_active,
             'has_documents' => $branch->hasDocuments(),
             'created_at' => $branch->created_at?->toIso8601String(),
@@ -207,6 +227,12 @@ class BranchController extends Controller
                 'province' => $branch->province,
                 'postal_code' => $branch->postal_code,
                 'phone' => $branch->phone,
+                'latitude' => $branch->latitude,
+                'longitude' => $branch->longitude,
+                'google_maps_url' => $branch->google_maps_url,
+                'work_start_time' => $branch->work_start_time ?? '09:00',
+                'work_end_time' => $branch->work_end_time ?? '17:00',
+                'attendance_radius_meters' => (int) ($branch->attendance_radius_meters ?? 100),
                 'is_active' => $branch->is_active,
             ],
             'hasDocuments' => $branch->hasDocuments(),

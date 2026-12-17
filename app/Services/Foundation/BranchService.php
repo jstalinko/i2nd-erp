@@ -36,6 +36,24 @@ class BranchService
                 'phone' => isset($data['phone']) && trim((string) $data['phone']) !== ''
                     ? trim((string) $data['phone'])
                     : null,
+                'latitude' => array_key_exists('latitude', $data) && $data['latitude'] !== null && $data['latitude'] !== ''
+                    ? (float) $data['latitude']
+                    : null,
+                'longitude' => array_key_exists('longitude', $data) && $data['longitude'] !== null && $data['longitude'] !== ''
+                    ? (float) $data['longitude']
+                    : null,
+                'google_maps_url' => isset($data['google_maps_url']) && trim((string) $data['google_maps_url']) !== ''
+                    ? trim((string) $data['google_maps_url'])
+                    : null,
+                'work_start_time' => isset($data['work_start_time']) && trim((string) $data['work_start_time']) !== ''
+                    ? trim((string) $data['work_start_time'])
+                    : '09:00',
+                'work_end_time' => isset($data['work_end_time']) && trim((string) $data['work_end_time']) !== ''
+                    ? trim((string) $data['work_end_time'])
+                    : '17:00',
+                'attendance_radius_meters' => isset($data['attendance_radius_meters']) && $data['attendance_radius_meters'] !== ''
+                    ? min(100, max(10, (int) $data['attendance_radius_meters']))
+                    : 100,
                 'is_active' => array_key_exists('is_active', $data) ? (bool) $data['is_active'] : true,
             ]);
         });
@@ -71,11 +89,50 @@ class BranchService
                     : null,
             ]);
 
+            $locationSync = [];
+
+            if (array_key_exists('latitude', $data)) {
+                $branch->latitude = $data['latitude'] !== null && $data['latitude'] !== ''
+                    ? (float) $data['latitude']
+                    : null;
+                $locationSync['latitude'] = $branch->latitude;
+            }
+
+            if (array_key_exists('longitude', $data)) {
+                $branch->longitude = $data['longitude'] !== null && $data['longitude'] !== ''
+                    ? (float) $data['longitude']
+                    : null;
+                $locationSync['longitude'] = $branch->longitude;
+            }
+
+            if (array_key_exists('google_maps_url', $data)) {
+                $branch->google_maps_url = $data['google_maps_url'] !== null && trim((string) $data['google_maps_url']) !== ''
+                    ? trim((string) $data['google_maps_url'])
+                    : null;
+                $locationSync['google_maps_url'] = $branch->google_maps_url;
+            }
+
+            if (array_key_exists('work_start_time', $data) && $data['work_start_time'] !== null && trim((string) $data['work_start_time']) !== '') {
+                $branch->work_start_time = trim((string) $data['work_start_time']);
+            }
+
+            if (array_key_exists('work_end_time', $data) && $data['work_end_time'] !== null && trim((string) $data['work_end_time']) !== '') {
+                $branch->work_end_time = trim((string) $data['work_end_time']);
+            }
+
+            if (array_key_exists('attendance_radius_meters', $data) && $data['attendance_radius_meters'] !== null && $data['attendance_radius_meters'] !== '') {
+                $branch->attendance_radius_meters = min(100, max(10, (int) $data['attendance_radius_meters']));
+            }
+
             if (array_key_exists('is_active', $data)) {
                 $branch->is_active = (bool) $data['is_active'];
             }
 
             $branch->save();
+
+            if ($locationSync !== [] && $branch->publicProfile()->exists()) {
+                $branch->publicProfile()->update($locationSync);
+            }
 
             return $branch->refresh();
         });

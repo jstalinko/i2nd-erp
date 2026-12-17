@@ -36,6 +36,8 @@ class BranchSeeder extends Seeder
                 'province' => 'Jawa Tengah',
                 'postal_code' => '59411',
                 'phone' => '0291-591001',
+                'latitude' => -6.5888,
+                'longitude' => 110.6684,
             ],
             [
                 'code' => 'KDS',
@@ -45,6 +47,8 @@ class BranchSeeder extends Seeder
                 'province' => 'Jawa Tengah',
                 'postal_code' => '59313',
                 'phone' => '0291-437002',
+                'latitude' => -6.8048,
+                'longitude' => 110.8405,
             ],
             [
                 'code' => 'DMK',
@@ -54,6 +58,8 @@ class BranchSeeder extends Seeder
                 'province' => 'Jawa Tengah',
                 'postal_code' => '59511',
                 'phone' => '0291-685003',
+                'latitude' => -6.8949,
+                'longitude' => 110.6374,
             ],
             [
                 'code' => 'PTI',
@@ -63,6 +69,8 @@ class BranchSeeder extends Seeder
                 'province' => 'Jawa Tengah',
                 'postal_code' => '59111',
                 'phone' => '0295-381004',
+                'latitude' => -6.7559,
+                'longitude' => 111.0380,
             ],
             [
                 'code' => 'KLN',
@@ -72,6 +80,8 @@ class BranchSeeder extends Seeder
                 'province' => 'Jawa Tengah',
                 'postal_code' => '57411',
                 'phone' => '0272-321005',
+                'latitude' => -7.7058,
+                'longitude' => 110.6064,
             ],
             [
                 'code' => 'SLT',
@@ -81,6 +91,8 @@ class BranchSeeder extends Seeder
                 'province' => 'Jawa Tengah',
                 'postal_code' => '50711',
                 'phone' => '0298-321006',
+                'latitude' => -7.3305,
+                'longitude' => 110.5084,
             ],
             [
                 'code' => 'PML',
@@ -90,6 +102,8 @@ class BranchSeeder extends Seeder
                 'province' => 'Jawa Tengah',
                 'postal_code' => '52311',
                 'phone' => '0284-321007',
+                'latitude' => -6.8906,
+                'longitude' => 109.3808,
             ],
             [
                 'code' => 'KDL',
@@ -99,6 +113,8 @@ class BranchSeeder extends Seeder
                 'province' => 'Jawa Tengah',
                 'postal_code' => '51311',
                 'phone' => '0294-381008',
+                'latitude' => -6.9261,
+                'longitude' => 110.2037,
             ],
         ];
 

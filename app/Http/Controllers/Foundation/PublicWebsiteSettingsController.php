@@ -61,9 +61,9 @@ class PublicWebsiteSettingsController extends Controller
                         'slug' => $profile?->slug ?? PublicSlugHelper::forBranch($branch),
                         'whatsapp' => $profile?->whatsapp ?? '',
                         'public_phone' => $profile?->public_phone ?? ($branch->phone ?? ''),
-                        'latitude' => $profile?->latitude,
-                        'longitude' => $profile?->longitude,
-                        'google_maps_url' => $profile?->google_maps_url ?? '',
+                        'latitude' => $profile?->latitude ?? $branch->latitude,
+                        'longitude' => $profile?->longitude ?? $branch->longitude,
+                        'google_maps_url' => $profile?->google_maps_url ?? ($branch->google_maps_url ?? ''),
                         'opening_hours' => $profile?->opening_hours ?? [
                             'monday' => '09:00-21:00',
                             'tuesday' => '09:00-21:00',
@@ -275,6 +275,10 @@ class PublicWebsiteSettingsController extends Controller
             }
         }
 
+        $googleMapsUrl = isset($validated['google_maps_url']) && trim((string) $validated['google_maps_url']) !== ''
+            ? trim((string) $validated['google_maps_url'])
+            : null;
+
         $profile = BranchPublicProfile::query()->updateOrCreate(
             ['branch_id' => $branch->id],
             [
@@ -286,14 +290,18 @@ class PublicWebsiteSettingsController extends Controller
                     : null,
                 'latitude' => $validated['latitude'] ?? null,
                 'longitude' => $validated['longitude'] ?? null,
-                'google_maps_url' => isset($validated['google_maps_url']) && trim((string) $validated['google_maps_url']) !== ''
-                    ? trim((string) $validated['google_maps_url'])
-                    : null,
+                'google_maps_url' => $googleMapsUrl,
                 'opening_hours' => $hours === [] ? null : $hours,
                 'is_public' => (bool) $validated['is_public'],
                 'sort_order' => (int) ($validated['sort_order'] ?? 0),
             ]
         );
+
+        $branch->forceFill([
+            'latitude' => $validated['latitude'] ?? null,
+            'longitude' => $validated['longitude'] ?? null,
+            'google_maps_url' => $googleMapsUrl,
+        ])->save();
 
         if ($request->expectsJson() && ! $request->header('X-Inertia')) {
             return response()->json(['data' => $profile]);

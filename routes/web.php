@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Catalog\BrandController;
 use App\Http\Controllers\Catalog\CategoryController;
 use App\Http\Controllers\Catalog\ProductBarcodeController;
@@ -67,6 +68,14 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
     Route::post('/context/switch', [ActiveContextController::class, 'update'])->name('context.switch');
+
+    Route::get('/attendances', [AttendanceController::class, 'index'])->name('attendances.index');
+    Route::get('/attendances/export', [AttendanceController::class, 'export'])->name('attendances.export');
+    Route::post('/attendances/clock-in', [AttendanceController::class, 'clockIn'])->name('attendances.clock-in');
+    Route::post('/attendances/clock-out', [AttendanceController::class, 'clockOut'])->name('attendances.clock-out');
+    Route::get('/attendances/{attendance}/photo/{type}', [AttendanceController::class, 'photo'])
+        ->whereIn('type', ['clock-in', 'clock-out'])
+        ->name('attendances.photo');
 
     Route::get('/account/sessions', [SessionController::class, 'index'])->name('account.sessions.index');
     Route::put('/account/profile', [AccountSettingsController::class, 'updateProfile'])->name('account.profile.update');
