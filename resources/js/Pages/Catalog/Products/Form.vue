@@ -26,6 +26,7 @@ const form = useForm({
     description: props.product?.description ?? '',
     images_text: Array.isArray(props.product?.images) ? props.product.images.join('\n') : '',
     is_active: props.product?.is_active ?? true,
+    is_public: props.product?.is_public ?? true,
     initial_variant: {
         sku: '',
         variant_name: '',
@@ -62,6 +63,7 @@ function submit() {
         description: raw.description,
         images: imagesList,
         is_active: raw.is_active,
+        is_public: raw.is_public,
     };
 
     if (!isEdit.value && includeInitialVariant.value) {
@@ -306,11 +308,17 @@ function submit() {
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between border-t border-slate-200 pt-4">
-                    <label class="flex items-center gap-2 text-sm text-slate-700">
-                        <input v-model="form.is_active" type="checkbox" class="rounded border-slate-300" />
-                        Produk aktif
-                    </label>
+                <div class="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-4">
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-2 text-sm text-slate-700">
+                            <input v-model="form.is_active" type="checkbox" class="rounded border-slate-300" />
+                            Produk aktif
+                        </label>
+                        <label class="flex items-center gap-2 text-sm text-slate-700">
+                            <input v-model="form.is_public" type="checkbox" class="rounded border-slate-300" />
+                            Tampil di website
+                        </label>
+                    </div>
 
                     <button
                         type="submit"

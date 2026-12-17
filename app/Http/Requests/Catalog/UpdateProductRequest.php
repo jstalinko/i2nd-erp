@@ -65,6 +65,7 @@ class UpdateProductRequest extends FormRequest
             'images' => ['nullable', 'array', 'max:10'],
             'images.*' => ['nullable', 'string', 'max:500'],
             'is_active' => ['sometimes', 'boolean'],
+            'is_public' => ['sometimes', 'boolean'],
         ];
     }
 }

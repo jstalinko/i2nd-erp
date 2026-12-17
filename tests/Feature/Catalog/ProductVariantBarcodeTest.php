@@ -275,3 +275,93 @@ test('catalog authorization restricts write operations to catalog.manage and blo
         'product_type' => 'QUANTITY',
     ])->assertForbidden();
 });
+
+test('catalog product is_public controls visibility on public website api without losing existing public profile metadata', function () {
+    $company = Company::factory()->create();
+    $roles = app(RbacCatalogService::class)->seedDefaultRolesForCompany($company)->keyBy('code');
+    $owner = User::factory()->withGlobalRole($roles->get('OWNER'))->create();
+
+    $category = Category::factory()->create(['company_id' => $company->id, 'code' => 'PHONE', 'is_active' => true]);
+    $unit = Unit::factory()->create(['company_id' => $company->id, 'precision' => 0]);
+
+    // Create product hidden from public website (is_public = false)
+    $createRes = $this->actingAs($owner)
+        ->postJson('/catalog/products', [
+            'category_id' => $category->id,
+            'sku' => 'INTERNAL-ONLY-1',
+            'name' => 'Internal Only Product',
+            'product_type' => ProductType::QUANTITY->value,
+            'is_active' => true,
+            'is_public' => false,
+            'initial_variant' => [
+                'sku' => 'INTERNAL-ONLY-1-V1',
+                'variant_name' => 'Default',
+                'condition' => ProductCondition::NEW->value,
+                'unit_id' => $unit->id,
+                'default_selling_price' => '250000.00',
+            ],
+        ])
+        ->assertCreated();
+
+    $product = Product::query()->with('publicProfile')->findOrFail((int) $createRes->json('data.id'));
+
+    expect($product->publicProfile)->not->toBeNull()
+        ->and($product->publicProfile->is_public)->toBeFalse();
+
+    // Must not appear on public website API
+    $this->getJson('/api/v1/products')
+        ->assertOk()
+        ->assertJsonCount(0, 'data');
+
+    // Show endpoint exposes is_public = false
+    $this->actingAs($owner)
+        ->getJson("/catalog/products/{$product->id}")
+        ->assertOk()
+        ->assertJsonPath('data.is_public', false);
+
+    // Add custom public profile metadata then toggle is_public = true via product update
+    $product->publicProfile->update([
+        'slug' => 'custom-public-slug',
+        'public_description' => 'Deskripsi khusus website',
+        'is_featured' => true,
+    ]);
+
+    $this->actingAs($owner)
+        ->putJson("/catalog/products/{$product->id}", [
+            'category_id' => $category->id,
+            'sku' => $product->sku,
+            'name' => $product->name,
+            'product_type' => ProductType::QUANTITY->value,
+            'is_active' => true,
+            'is_public' => true,
+        ])
+        ->assertOk();
+
+    $product->refresh()->load('publicProfile');
+    expect($product->publicProfile->is_public)->toBeTrue()
+        ->and($product->publicProfile->slug)->toBe('custom-public-slug')
+        ->and($product->publicProfile->public_description)->toBe('Deskripsi khusus website')
+        ->and($product->publicProfile->is_featured)->toBeTrue();
+
+    // Now visible on public website API
+    $this->getJson('/api/v1/products')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.sku', 'INTERNAL-ONLY-1');
+
+    // Toggle back to is_public = false
+    $this->actingAs($owner)
+        ->putJson("/catalog/products/{$product->id}", [
+            'category_id' => $category->id,
+            'sku' => $product->sku,
+            'name' => $product->name,
+            'product_type' => ProductType::QUANTITY->value,
+            'is_active' => true,
+            'is_public' => false,
+        ])
+        ->assertOk();
+
+    $this->getJson('/api/v1/products')
+        ->assertOk()
+        ->assertJsonCount(0, 'data');
+});

@@ -130,6 +130,7 @@ class ProductController extends Controller
         $product->load([
             'category:id,code,name',
             'brand:id,code,name',
+            'publicProfile:id,product_id,is_public',
             'variants' => static fn ($q) => $q->with([
                 'unit:id,name,abbreviation,precision',
                 'barcodes' => static fn ($bq) => $bq->orderByDesc('is_primary')->orderBy('barcode'),
@@ -145,6 +146,7 @@ class ProductController extends Controller
             'description' => $product->description,
             'images' => $product->images ?? [],
             'is_active' => $product->is_active,
+            'is_public' => $product->publicProfile ? $product->publicProfile->is_public : true,
             'has_transactions' => $this->usageChecker->productHasTransactions($product),
             'is_transaction_ready' => $product->is_active && $product->hasActiveVariant(),
             'category' => $product->category ? [
@@ -197,6 +199,8 @@ class ProductController extends Controller
     {
         Gate::authorize('update', $product);
 
+        $product->loadMissing('publicProfile:id,product_id,is_public');
+
         return Inertia::render('Catalog/Products/Form', [
             'product' => [
                 'id' => $product->id,
@@ -208,6 +212,7 @@ class ProductController extends Controller
                 'description' => $product->description,
                 'images' => $product->images ?? [],
                 'is_active' => $product->is_active,
+                'is_public' => $product->publicProfile ? $product->publicProfile->is_public : true,
             ],
             'hasTransactions' => $this->usageChecker->productHasTransactions($product),
             ...$this->formOptions($product->company_id),

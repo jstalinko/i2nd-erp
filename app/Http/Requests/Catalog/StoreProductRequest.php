@@ -61,6 +61,7 @@ class StoreProductRequest extends FormRequest
             'images' => ['nullable', 'array', 'max:10'],
             'images.*' => ['nullable', 'string', 'max:500'],
             'is_active' => ['sometimes', 'boolean'],
+            'is_public' => ['sometimes', 'boolean'],
             'initial_variant' => ['nullable', 'array'],
             'initial_variant.sku' => ['required_with:initial_variant', 'string', 'max:80', 'regex:/^[A-Za-z0-9._-]+$/'],
             'initial_variant.variant_name' => ['required_with:initial_variant', 'string', 'max:255'],

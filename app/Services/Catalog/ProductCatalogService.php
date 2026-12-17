@@ -10,9 +10,11 @@ use App\Models\Category;
 use App\Models\Company;
 use App\Models\Product;
 use App\Models\ProductBarcode;
+use App\Models\ProductPublicProfile;
 use App\Models\ProductVariant;
 use App\Models\Unit;
 use App\Services\Catalog\Contracts\ProductUsageChecker;
+use App\Services\PublicApi\PublicSlugHelper;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -83,7 +85,11 @@ class ProductCatalogService
                 }
             }
 
-            return $product->load(['category', 'brand', 'variants.unit', 'variants.barcodes']);
+            if (array_key_exists('is_public', $data)) {
+                $this->syncPublicVisibility($product, (bool) $data['is_public']);
+            }
+
+            return $product->load(['category', 'brand', 'publicProfile', 'variants.unit', 'variants.barcodes']);
         });
     }
 
@@ -163,7 +169,11 @@ class ProductCatalogService
 
             $product->save();
 
-            return $product->refresh()->load(['category', 'brand']);
+            if (array_key_exists('is_public', $data)) {
+                $this->syncPublicVisibility($product, (bool) $data['is_public']);
+            }
+
+            return $product->refresh()->load(['category', 'brand', 'publicProfile']);
         });
     }
 
@@ -182,6 +192,48 @@ class ProductCatalogService
         )));
 
         return $clean === [] ? null : $clean;
+    }
+
+    private function syncPublicVisibility(Product $product, bool $isPublic): void
+    {
+        $existingProfile = $product->publicProfile()->first();
+
+        if ($existingProfile !== null) {
+            if ($existingProfile->is_public !== $isPublic) {
+                $existingProfile->is_public = $isPublic;
+                $existingProfile->save();
+            }
+
+            return;
+        }
+
+        ProductPublicProfile::query()->create([
+            'company_id' => $product->company_id,
+            'product_id' => $product->id,
+            'slug' => $this->generateUniquePublicSlug($product),
+            'is_public' => $isPublic,
+            'is_featured' => false,
+            'sort_order' => 0,
+        ]);
+    }
+
+    private function generateUniquePublicSlug(Product $product): string
+    {
+        $base = PublicSlugHelper::forProduct($product);
+        $candidate = substr($base, 0, 190);
+        $suffix = 2;
+
+        while (
+            ProductPublicProfile::query()
+                ->where('company_id', $product->company_id)
+                ->where('slug', $candidate)
+                ->exists()
+        ) {
+            $candidate = substr($base, 0, 180).'-'.$suffix;
+            $suffix++;
+        }
+
+        return $candidate;
     }
 
     public function setProductActive(Product $product, bool $isActive): Product
